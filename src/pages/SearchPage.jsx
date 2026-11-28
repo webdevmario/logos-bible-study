@@ -51,7 +51,12 @@ export default function SearchPage() {
       {results && (
         <div className="search-results">
           <p className="results-count">
-            {results.verses?.length || 0} results for &ldquo;{query}&rdquo;
+            {results.total > results.verses.length
+              ? `Showing ${results.verses.length} of ${results.total}`
+              : results.verses.length}{" "}
+            results for &ldquo;{query}&rdquo;
+            {results.searchedIn.toLowerCase() !== translation.id &&
+              ` (searched in ${results.searchedIn}; ${translation.abbr} has no search)`}
           </p>
           {results.verses?.map((v, i) => (
             <div

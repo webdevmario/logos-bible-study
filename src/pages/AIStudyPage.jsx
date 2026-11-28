@@ -2,6 +2,11 @@ import { useState, useCallback } from "react";
 import { Icon, LoadingSpinner } from "../components";
 import { useApp } from "../context/AppContext";
 
+// Off until the request goes through a small local server that holds the API key.
+// The browser has no key, so calling api.anthropic.com directly always fails, and a
+// key must never be put in client code or the build.
+const AI_STUDY_ENABLED = false;
+
 const STUDY_PROMPTS = [
   { label: "Explain this passage", prompt: (ref) => `Explain the meaning and context of ${ref} in a way that's accessible but scholarly. Include historical context, who wrote it, who the audience was, and what the key takeaways are for readers today.` },
   { label: "Historical context", prompt: (ref) => `What is the historical and cultural context of ${ref}? When was it written, what was happening politically and socially, and how does that context affect how we should understand this passage?` },
@@ -70,6 +75,22 @@ export default function AIStudyPage() {
     setActivePrompt("Custom question");
     askAI(`Regarding ${ref}: ${customQuery}`);
   }, [customQuery, currentRef, askAI]);
+
+  if (!AI_STUDY_ENABLED) {
+    return (
+      <div className="ai-study-panel">
+        <h2 style={{ margin: "0 0 4px", fontSize: 20, fontWeight: 500 }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <Icon name="sparkle" size={20} />
+            AI-assisted study
+          </span>
+        </h2>
+        <div className="ai-context-badge" style={{ borderColor: "var(--text-tertiary)" }}>
+          AI study isn&rsquo;t connected yet. Everything else in the app works without it.
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="ai-study-panel">

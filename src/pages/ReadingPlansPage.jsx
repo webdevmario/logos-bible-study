@@ -6,7 +6,6 @@ import {
   getReadingPlanProgress,
   saveReadingPlanProgress,
 } from "../constants";
-import { prefetchChapters } from "../api";
 import { useApp } from "../context/AppContext";
 
 function PlanCard({ plan, onSelect, progress }) {
@@ -36,11 +35,10 @@ function PlanCard({ plan, onSelect, progress }) {
 }
 
 function PlanDetail({ plan, onBack }) {
-  const { translation, navigate } = useApp();
+  const { navigate } = useApp();
   const [progress, setProgress] = useState(
     () => getReadingPlanProgress(plan.id) || { planId: plan.id, startDate: Date.now(), completedDays: new Set() },
   );
-  const [caching, setCaching] = useState(false);
 
   const toggleDay = useCallback(
     (dayNum) => {
@@ -57,13 +55,6 @@ function PlanDetail({ plan, onBack }) {
     },
     [plan.id],
   );
-
-  const handlePrefetch = useCallback(async () => {
-    setCaching(true);
-    const allPassages = plan.readings.flatMap((r) => r.passages);
-    await prefetchChapters(allPassages, translation.id);
-    setCaching(false);
-  }, [plan, translation]);
 
   const handleReadDay = useCallback(
     (reading) => {
@@ -97,10 +88,6 @@ function PlanDetail({ plan, onBack }) {
             {completed}/{plan.duration} days ({pct}%)
           </span>
         </div>
-        <button className="btn-secondary" onClick={handlePrefetch} disabled={caching} style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 4 }}>
-          <Icon name="play" size={13} />
-          {caching ? "Loading..." : "Preload chapters"}
-        </button>
       </div>
 
       <div className="plan-readings">
@@ -141,8 +128,8 @@ export default function ReadingPlansPage() {
     <div className="plans-panel">
       <h2 style={{ margin: "0 0 4px", fontSize: 20, fontWeight: 500 }}>Reading plans</h2>
       <p style={{ margin: "0 0 24px", color: "var(--text-secondary)", fontSize: 14, lineHeight: 1.5 }}>
-        Structured daily reading to guide you through the Bible. Track your progress, read at your
-        pace, and cache chapters for offline access.
+        Structured daily reading to guide you through the Bible. Track your progress and read at your
+        pace.
       </p>
       <div className="plans-grid">
         {READING_PLANS.map((plan) => (
