@@ -47,12 +47,9 @@ studies, keyword search. No backend; everything personal lives in localStorage. 
 
 Priority order. Last updated 2026-11-28.
 
-1. **Waiting on Mario: merge PRs.** App fixes + hosting: webdevmario/logos-bible-study#1 (branch `revive-logos`).
-   Tile: webdevmario/springboard#9. Live already runs the `revive-logos` build (bundle
-   `index-9U40Xh1n.js`); after merging, `git switch main && git pull && npm run deploy`.
-2. **AI Study stays off** (Mario decided 2026-11-28). Don't build the key-holding local server unless
+1. **AI Study stays off** (Mario decided 2026-11-28). Don't build the key-holding local server unless
    he asks again; if he does, it must keep the key out of the client, the build and this repo.
-3. **Proposed improvements** (not built; pick any):
+2. **Proposed improvements** (not built; pick any):
    - Remember the last book, chapter and translation across reloads (now every visit starts at
      "Select a book").
    - Phone navigation: the 10 top-nav icons scroll sideways in a 150 px strip, so half are hidden.
