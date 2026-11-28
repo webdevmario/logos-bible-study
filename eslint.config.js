@@ -21,6 +21,7 @@ export default [
         setInterval: "readonly",
         clearInterval: "readonly",
         URL: "readonly",
+        URLSearchParams: "readonly",
         navigator: "readonly",
         matchMedia: "readonly",
         AbortController: "readonly",
