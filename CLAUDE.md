@@ -50,9 +50,8 @@ Priority order. Last updated 2026-11-28.
 1. **Waiting on Mario: merge PRs.** App fixes + hosting: webdevmario/logos-bible-study#1 (branch `revive-logos`).
    Tile: webdevmario/springboard#9. Live already runs the `revive-logos` build (bundle
    `index-9U40Xh1n.js`); after merging, `git switch main && git pull && npm run deploy`.
-2. **Waiting on Mario: AI Study.** Pick one: (a) leave it hidden/off, or (b) add a small local server
-   on the Mac mini that holds the Anthropic key (Keychain or a non-committed env file) and proxies
-   `/api/ai-study` for the page, served on the same origin. (b) also needs a current model id.
+2. **AI Study stays off** (Mario decided 2026-11-28). Don't build the key-holding local server unless
+   he asks again; if he does, it must keep the key out of the client, the build and this repo.
 3. **Proposed improvements** (not built; pick any):
    - Remember the last book, chapter and translation across reloads (now every visit starts at
      "Select a book").
