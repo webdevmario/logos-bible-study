@@ -47,7 +47,7 @@ studies, keyword search. No backend; everything personal lives in localStorage. 
 
 Priority order. Last updated 2026-11-28.
 
-1. **Waiting on Mario: merge PRs.** App fixes + hosting: branch `revive-logos` (PR in this repo).
+1. **Waiting on Mario: merge PRs.** App fixes + hosting: webdevmario/logos-bible-study#1 (branch `revive-logos`).
    Tile: webdevmario/springboard#9. Live already runs the `revive-logos` build (bundle
    `index-9U40Xh1n.js`); after merging, `git switch main && git pull && npm run deploy`.
 2. **Waiting on Mario: AI Study.** Pick one: (a) leave it hidden/off, or (b) add a small local server
