@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Serves the logos-bible-study build (~/Sites/logos-bible-study, put there by `npm run deploy`) on 127.0.0.1:5570 with
+     devkit's serve-spa; `tailscale serve` adds HTTPS on the tailnet (:8451).
+     Install or reinstall: `install-agent com.webdevmario.logos-bible-study` (devkit fills in the paths). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.webdevmario.logos-bible-study</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>__BIN__/serve-spa</string>
+    <string>5570</string>
+    <string>__SITES__/logos-bible-study</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>__LOG_DIR__/serve.log</string>
+  <key>StandardErrorPath</key>
+  <string>__LOG_DIR__/serve.log</string>
+</dict>
+</plist>

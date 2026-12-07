@@ -8,13 +8,16 @@ studies, keyword search. No backend; everything personal lives in localStorage. 
 
 - Dev: `npm run dev` (port 5173). Checks: `npm run lint`, `npm run test:run`, `npm run build` (same as CI).
 - Hosted on the Mac mini (`shady-mac-mini`): https://shady-mac-mini.taila545c3.ts.net:8451 (tailnet only).
-  - `npm run deploy` builds and rsyncs `dist/` to `~/Sites/logos-bible-study/`. Hard-reload after; the
-    bundle name (`assets/index-<hash>.js`) changes on every build, so check it to confirm the new build is live.
-  - LaunchAgent `com.webdevmario.logos-bible-study` (copy in `deploy/`, installed in
-    `~/Library/LaunchAgents/`) runs `python3 -m http.server 5570 --bind 127.0.0.1` on
-    `~/Sites/logos-bible-study`. Same pattern as Recall (:8449) and Word Quest.
+  - Deploys and the LaunchAgent use devkit (`~/Documents/development/projects/devkit`, private; its tools
+    are on PATH in `~/.local/bin`). Moved onto it 2026-12-07.
+  - `npm run deploy` builds and runs `deploy-static logos-bible-study`, which copies `dist/` to `~/Sites/logos-bible-study/`
+    and prints the bundle name. Hard-reload after; compare that bundle name (`assets/index-<hash>.js`)
+    with `curl -s http://127.0.0.1:5570/`.
+  - LaunchAgent `com.webdevmario.logos-bible-study` (template in `scripts/launchd/`) runs devkit's `serve-spa` on
+    127.0.0.1:5570 for `~/Sites/logos-bible-study`. Install or reinstall after changing the template:
+    `install-agent com.webdevmario.logos-bible-study`.
   - `tailscale serve --bg --https=8451 http://127.0.0.1:5570` adds HTTPS on the tailnet.
-  - Logs: `~/Library/Logs/logos-bible-study.log`.
+  - Logs: `~/Library/Logs/logos-bible-study/serve.log`.
 - Springboard tile: Reading category in `~/Documents/development/projects/springboard/public/apps.json`.
 
 ## How it works
