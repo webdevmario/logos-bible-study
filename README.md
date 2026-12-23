@@ -1,6 +1,6 @@
 # Logos Bible Study
 
-A clean, readable web-based Bible study application built with React + Vite. Designed for personal deep study with tools for annotation, Greek word analysis, cross-references, AI-assisted study, reading plans, topical search, and translation comparison.
+A clean, readable web-based Bible study application built with React + Vite. Designed for personal deep study with tools for annotation, Greek word analysis, cross-references, reading plans, topical search, and translation comparison.
 
 ## Quick start
 
@@ -14,7 +14,7 @@ npm run dev        # → http://localhost:5173
 | Command | What it does |
 |---------|-------------|
 | `npm run dev` | Start local dev server with HMR |
-| `npm run build` | Production build to `dist/` (includes PWA service worker) |
+| `npm run build` | Production build to `dist/` |
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | Run ESLint on `src/` |
 | `npm run lint:fix` | Auto-fix lint issues |
@@ -54,18 +54,20 @@ src/
 │   ├── useNotes.js
 │   └── useReadingHistory.js
 ├── pages/
-│   ├── AIStudyPage.jsx          Anthropic API integration for passage study
+│   ├── AIStudyPage.jsx          Disabled study prototype
 │   ├── BookmarksPage.jsx
 │   ├── GreekStudyPage.jsx       Original language word studies
 │   ├── NotesPage.jsx
-│   ├── ReadingPlansPage.jsx     8 plans with daily tracking + offline prefetch
+│   ├── ReadingPlansPage.jsx     8 plans with daily tracking and a genre guide
 │   ├── ReaderPage.jsx           Chapter reader with verse actions
 │   ├── ResourcesPage.jsx       Study tools, YouTube, custom resources
 │   ├── SearchPage.jsx           Full-text Bible search
 │   ├── TopicsPage.jsx           "What does the Bible say about..." with navigate-to-verse
 │   └── TranslationsPage.jsx
 ├── styles/
-│   └── global.css               Design system with light/dark mode
+│   ├── editorial.css            Type, color and spacing tokens for both themes
+│   ├── study.css                Study tools and reading plans
+│   └── global.css               Reader layout and controls
 └── __tests__/
     ├── hooks.test.js            10 tests (localStorage, bookmarks, notes)
     └── crossReferences.test.js  5 tests (lookup, ranges, edge cases)
@@ -74,24 +76,23 @@ src/
 ## Features
 
 ### Core reading
-- Chapter-by-chapter Bible reader with clean serif typography (Cormorant Garamond)
-- Chapter navigation with prev/next and dropdown select
+- Illustrated reader with local Source Serif 4 and DM Sans fonts, four text sizes and focus mode
+- Searchable book index and chapter picker. The reader remembers the last chapter and translation.
 - Book metadata panel (author, date, genre, testament)
 - Automatic dark mode based on system preference
 
 ### Study tools
-- **Cross-references** — clickable cross-reference links on 50+ key verses, expanding inline
-- **AI-assisted study** — 6 preset study prompts (explain, historical context, original language, connections, application, difficult questions) plus freeform questions via Anthropic API
+- Select any verse to save it, write a note or follow a related passage where available.
+- Search for keywords or jump straight to a reference like `Psalm 23:4` with Cmd/Ctrl + K.
 - **Greek word studies** — 8 word families (love, faith, sin, grace, peace, spirit, truth, salvation) with Strong's numbers, transliterations, and usage notes
 - **Topical search** — curated verses organized by emotions and life situations with "read in context" navigation and return-to-topic flow
 - **Full-text search** with keyword highlighting
 - **Translation comparison** — WEB, KJV, BBE, OEB with translation philosophy notes
 
 ### Reading plans
-- 8 plans: Bible highlights (30 days), Gospel of John (21), Psalms (30), Proverbs (31), Romans (16), Genesis (50), Life of Jesus (28), New Testament (90)
+- 8 plans: Bible highlights (30 days), Gospel of John (21), Psalms (30), Proverbs (31), Romans (16), Genesis (50), Life of Jesus (28), New Testament (87)
 - Day-by-day progress tracking persisted in localStorage
-- "Cache for offline" button prefetches all chapters for a plan
-- Click any day to navigate directly to the reader
+- Read through each day’s chapters and return to that day in the plan.
 
 ### Personal tools
 - Verse bookmarking with dedicated bookmarks view
@@ -99,28 +100,17 @@ src/
 - Reading history (last 50 chapters)
 - Custom resource links (add your own study sites, YouTube channels, etc.)
 
-### Offline & performance
-- **PWA** — installable, works offline after first visit
-- **Service worker** — Bible API responses cached for 30 days via workbox CacheFirst strategy
-- **In-memory cache** — avoids redundant API calls within a session
-- **AbortController** — cancels in-flight requests on navigation to prevent stale state
+### Loading and storage
 
-## Architecture decisions
+[Genesis 1 in the World English Bible](https://bible-api.com/Genesis%201?translation=web) is bundled with the app. Other chapters need a connection on first use in each session. A memory cache avoids repeat downloads. There is no service worker.
 
-**Context over prop drilling** — `AppContext` holds navigation state, notes, bookmarks, and history. All pages consume via `useApp()` hook. This keeps the component tree clean and makes it easy to add new pages without threading props through the shell.
-
-**Constants as data layer** — cross-references, reading plans, and Greek studies are stored as plain JS objects in `src/constants/`. This keeps the app self-contained with zero backend. For production scale, these would migrate to a JSON API or database, but the code structure (barrel exports, lookup functions) stays the same.
-
-**Hooks as persistence layer** — every hook that touches localStorage builds on `useLocalStorage`, which handles JSON serialization, error recovery, and provides a consistent API. Swapping to IndexedDB or a cloud backend means reimplementing one file.
-
-**Memory cache + service worker** — two layers of caching. The in-memory `Map` in `bibleApi.js` prevents duplicate network requests within a session. The workbox service worker in `vite.config.js` provides persistent offline caching. Bible API responses are cached CacheFirst with 30-day expiry, so previously read chapters load instantly even offline.
+Notes, bookmarks, history, preferences, personal resources and reading progress stay in local storage for this browser and origin. New bookmarks include a snapshot in the translation used when saving. Old bookmarks still open the passage.
 
 ## Tooling
 
 | Tool | Purpose |
 |------|---------|
-| Vite 8 | Dev server, build, HMR |
-| vite-plugin-pwa | Service worker generation, manifest |
+| Vite 7 | Dev server, build, HMR |
 | ESLint (flat config) | Linting with recommended rules |
 | Prettier | Code formatting |
 | Vitest + Testing Library | Unit tests in jsdom |
@@ -128,9 +118,7 @@ src/
 
 ## API
 
-The app uses [bible-api.com](https://bible-api.com) — free, no API key required, public domain translations. Rate limits are reasonable for personal use.
-
-The AI Study feature uses the Anthropic API. It works out of the box in Claude.ai artifacts. For standalone use, you'd need to proxy requests through a backend to add your API key (never expose keys client-side).
+[bible-api.com](https://bible-api.com) provides chapters and topic previews. [bolls.life](https://bolls.life) provides keyword search and fallback chapters for WEB and KJV. Keyword searches in BBE and OEB use WEB. AI Study is disabled.
 
 ### Upgrade paths for Bible data
 - Self-host [bible-api source](https://github.com/seven1m/bible_api)

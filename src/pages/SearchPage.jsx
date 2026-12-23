@@ -1,80 +1,98 @@
-import { useState, useCallback } from "react";
+import { useEffect, useState, useRef } from "react";
 import { searchBible } from "../api";
 import { Icon, LoadingSpinner, VerseDisplay } from "../components";
-import { ALL_BOOKS } from "../constants";
+import { parsePassage } from "../constants/passage";
 import { useApp } from "../context/AppContext";
 
 export default function SearchPage() {
-  const { translation, navigate } = useApp();
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState(null);
+  const { translation, search, setSearch, openReference } = useApp();
+  const { query, results, term } = search;
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  const handleSearch = useCallback(async () => {
-    if (!query.trim()) return;
+  const [error, setError] = useState(false);
+  const request = useRef(null);
+  const code = translation.id === "kjv" ? "KJV" : "WEB";
+  useEffect(() => () => request.current?.abort(), []);
+  function edit(value) {
+    request.current?.abort();
+    setLoading(false);
+    setError(false);
+    setSearch({ query: value });
+  }
+  async function submit(e) {
+    e.preventDefault();
+    const term = query.trim();
+    if (parsePassage(term)) return openReference(term, "search");
+    if (!term || loading) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setSearch({ query });
     setLoading(true);
-    setError(null);
+    setError(false);
     try {
-      const data = await searchBible(query.trim(), translation.id);
-      setResults(data);
-    } catch (e) {
-      setError(e.message);
+      const results = await searchBible(term, translation.id, { signal: controller.signal });
+      if (!controller.signal.aborted) setSearch({ query, term, results });
+    } catch {
+      if (!controller.signal.aborted) setError(true);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
-  }, [query, translation]);
-
+  }
   return (
-    <div className="search-panel">
-      <div className="search-bar">
-        <Icon name="search" size={18} />
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-          placeholder={`Search the Bible (${translation.abbr})...`}
-          className="search-input"
-          autoFocus
-        />
-        <button
-          onClick={handleSearch}
-          disabled={!query.trim() || loading}
-          className="search-btn"
-        >
-          Search
-        </button>
-      </div>
-      {loading && <LoadingSpinner />}
-      {error && <div className="error-msg">Search failed. Please try again.</div>}
-      {results && (
-        <div className="search-results">
-          <p className="results-count">
-            {results.total > results.verses.length
-              ? `Showing ${results.verses.length} of ${results.total}`
-              : results.verses.length}{" "}
-            results for &ldquo;{query}&rdquo;
-            {results.searchedIn.toLowerCase() !== translation.id &&
-              ` (searched in ${results.searchedIn}; ${translation.abbr} has no search)`}
-          </p>
-          {results.verses?.map((v, i) => (
-            <div
-              key={i}
-              className="search-result-item"
+    <>
+      <h1>Search the Bible</h1>
+      <form onSubmit={submit} className="row search-bar">
+        <div className="filter">
+          <Icon name="search" size={20} />
+          <input
+            type="search"
+            className="search-input"
+            value={query}
+            onChange={(e) => edit(e.target.value)}
+            required
+            aria-label="Keyword or passage"
+            placeholder="Word or passage"
+            autoFocus
+          />
+          {query && (
+            <button
+              type="button"
+              aria-label="Clear search"
               onClick={() => {
-                const bookData = ALL_BOOKS.find((b) => b.name === v.book_name);
-                if (bookData) navigate(bookData, v.chapter);
+                edit("");
+                document.querySelector(".search-input").focus();
               }}
             >
-              <span className="result-ref">
-                {v.book_name} {v.chapter}:{v.verse}
-              </span>
-              <VerseDisplay verse={v} highlightTerm={query} />
-            </div>
-          ))}
+              <Icon name="x" />
+            </button>
+          )}
+        </div>
+        <button className="primary">Search</button>
+      </form>
+      <p className="secondary">Search for a word in {code} or open a passage like John 3:16.</p>
+      {loading && <LoadingSpinner message="Searching…" />}
+      {error && (
+        <div className="error-msg" role="alert">
+          <Icon name="alert" />
+          Search failed. Check your connection and try again.
         </div>
       )}
-    </div>
+      {results && (
+        <>
+          <h2 role="status">
+            {results.total > results.verses.length
+              ? `First ${results.verses.length} of ${results.total}`
+              : results.verses.length || "No"}{" "}
+            {results.total === 1 ? "result" : "results"} for “{term}” in {results.searchedIn}
+          </h2>
+          {results.verses.map((v) => (
+            <VerseDisplay
+              key={v.book_name + v.chapter + ":" + v.verse}
+              verse={v}
+              highlightTerm={term}
+            />
+          ))}
+        </>
+      )}
+    </>
   );
 }

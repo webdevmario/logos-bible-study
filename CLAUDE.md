@@ -20,16 +20,33 @@ studies, keyword search. No backend; everything personal lives in localStorage. 
   - Logs: `~/Library/Logs/logos-bible-study/serve.log`.
 - Springboard tile: Reading category in `~/Documents/development/projects/springboard/public/apps.json`.
 
+## Design and usability rules
+
+Design: `~/Documents/claude/projects/design-md/core.md` + the Logos editorial style in `src/styles/editorial.css`.
+
+- The chapter is the first screen. Keep the pine masthead, paper margins, Source Serif 4 text and
+  original valley engraving. DM Sans is for controls. Keep both typefaces local and test both themes.
+- Keep the book index separate from the reading scroll area. At 960px and below, use the Books
+  dialog and labeled bottom tabs. Check long names at 320px and on both sides of 960px.
+- Keep verse numbers in the margin. Save, note and cross-reference actions share a native dialog.
+  Keep the whole verse keyboard accessible and put markers inline so they never overlap the next line.
+- Preserve the existing bookmark strings and plan IDs. New bookmarks store a separate text snapshot
+  in `logos_previews`. A bookmark without a preview still opens the exact verse.
+- The New Testament plan keeps its old storage ID and the original 87 three-chapter assignments.
+  Count actual readings for progress.
+
 ## How it works
 
-- Text: `src/api/bibleApi.js`. Chapters come from bible-api.com (WEB, KJV, BBE, OEB-US). If that
+- Text: `src/api/bibleApi.js`. Genesis 1 (WEB) is bundled in `src/constants/genesis1.json`. Other chapters come from bible-api.com (WEB, KJV, BBE, OEB-US). If that
   fails, WEB and KJV fall back to bolls.life (book number = position in `ALL_BOOKS` + 1; KJV text
   has Strong's `<S>` tags that `cleanText` strips). Keyword search uses bolls.life `/v2/find`
   because bible-api.com has no search; BBE and OEB searches run against the WEB.
 - State: `src/context/AppContext.jsx`. Notes, bookmarks, history and custom resources use
   `useLocalStorage` (`logos_*` keys); plan progress is `logos_plan_<id>` in `src/constants/readingPlans.js`.
   Data is per browser and per origin: the tailnet site, localhost dev and each phone are separate.
-- Navigation is a view switch in context (`activeView`), not URL routes, so a static server is enough.
+- React Router stores views and reading positions in browser history state at the same URL.
+  A fresh visit starts with the latest successful chapter from `logos_history` or Genesis 1.
+  Translation and type size are stored separately. Search results live in memory.
 - Reading plans, topics, cross-references and Greek studies are static data in `src/constants/`.
   - The "Bible highlights" plan is in `highlightsPlan.js`; its days have a `note` (intro) that other plans don't.
   - `genres.js` is the "Books by type of writing" guide on the Plans page. The wording is our own. Don't
@@ -44,9 +61,8 @@ studies, keyword search. No backend; everything personal lives in localStorage. 
   is sequential with a 2.1 s pause and has no caller now.
 - bible-api.com reads "Philemon 1" as verse 1, because the book has one chapter. `fetchChapter` sends
   `single_chapter_book_matching=indifferent` to get the whole chapter; keep it.
-- The README still describes a PWA / workbox service worker. There is none (no plugin in
-  `package.json` or `vite.config.js`); the only cache is an in-memory `Map` for the session.
-- ESLint reports ~27 `no-unused-vars` warnings for components used only in JSX (the config has no
+- There is no service worker. The API cache is an in-memory `Map` for the session.
+- ESLint reports ~45 `no-unused-vars` warnings for components used only in JSX (the config has no
   React plugin). They are false positives; CI only fails on errors.
 - OEB-US is incomplete (no Genesis, for example); those chapters show "Could not load chapter".
 - AI Study (`src/pages/AIStudyPage.jsx`) is switched off with `AI_STUDY_ENABLED = false`. The
@@ -60,18 +76,8 @@ Priority order. Last updated 2026-12-23.
 1. **AI Study stays off** (Mario decided 2026-11-28). Don't build the key-holding local server unless
    he asks again; if he does, it must keep the key out of the client, the build and this repo.
 2. **Proposed improvements** (not built; pick any):
-   - Remember the last book, chapter and translation across reloads (now every visit starts at
-     "Select a book").
-   - Phone navigation: the 10 top-nav icons scroll sideways in a 150 px strip, so half are hidden.
-     A bottom tab bar with 4-5 main views plus "More" would fit better. On a narrow desktop pane the
-     last item ("Resources") is cut off too.
-   - Real offline support (vite-plugin-pwa with a CacheFirst rule for both text APIs), which the
-     README already promises. That would also let "Preload chapters" come back safely.
-   - Bookmarks view lists references only; make them open the verse and show its text.
-   - Cross-reference chips don't navigate anywhere yet.
+   - Offline support for additional chapters. Keep API rate limits in mind.
    - "Phrases you already know" topic section: famous lines ("nothing new under the sun") and where they
      come from, in KJV wording (suggested 2026-12-23).
-   - "New Testament in 90 days" only has 87 days of readings, so it can never reach 100%.
-   - Fix the README (PWA claim, search source, AI Study state) and add `eslint-plugin-react` so lint
-     warnings mean something.
+   - Add `eslint-plugin-react` so lint recognizes components used in JSX.
    - Delete the root `index.jsx` (70 KB, an older single-file version; nothing imports it).

@@ -1,0 +1,234 @@
+/* Study pages share the measure and marginal rules of the reader. */
+.page {
+  max-width: calc(var(--measure) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding: var(--s12) var(--gutter) var(--s20);
+}
+.page h1 {
+  margin-bottom: var(--s6);
+}
+.page > section,
+.page > h2,
+.genre-guide {
+  margin-top: var(--s10);
+}
+.page h2 {
+  font: var(--text-h3);
+}
+.page section > h2,
+.page > h2 {
+  margin-bottom: var(--s4);
+}
+.secondary,
+.genre-count,
+.plan-progress,
+.plan-day-passages {
+  font: var(--text-small);
+  color: var(--text-weak);
+}
+button.neutral {
+  color: var(--text-weak);
+}
+.entry,
+.resource,
+.plan-card,
+.genre-group,
+.plan-reading-row {
+  border-top: var(--line);
+  padding-block: var(--s5);
+}
+.entry > * + *,
+.empty button,
+.translations,
+.plans-grid,
+.plan-readings {
+  margin-top: var(--s4);
+}
+.entry-title {
+  font: var(--text-h3);
+  color: var(--text-strong);
+  display: block;
+}
+.resource {
+  padding-block: var(--s2);
+  flex-wrap: wrap;
+}
+.resource a {
+  display: grid;
+  justify-content: stretch;
+  text-decoration: none;
+  flex: 1 1 var(--resource-width);
+}
+.resource a .row,
+.genre-book-name {
+  text-decoration: underline;
+  text-underline-offset: var(--s1);
+}
+#resource {
+  display: grid;
+  gap: var(--s8);
+}
+.note-text {
+  white-space: pre-wrap;
+}
+.verse-actions {
+  gap: var(--s3);
+}
+.verse-actions button,
+.words button,
+.plan-read-btn {
+  border: var(--hairline) solid var(--stroke-strong);
+  padding-inline: var(--s4);
+}
+.words {
+  margin-bottom: var(--s6);
+}
+.words button[aria-pressed="true"],
+.verse-actions button[aria-pressed="true"] {
+  border-color: var(--text-brand);
+  box-shadow: inset 0 calc(-1 * var(--rule)) var(--text-brand);
+}
+.translations button,
+.genre-book {
+  display: grid;
+  justify-content: stretch;
+  font: var(--text-body);
+  color: var(--text-strong);
+  padding: var(--s4);
+}
+.translations button {
+  border: var(--line);
+}
+.search-bar {
+  margin-bottom: var(--s2);
+}
+.search-bar .filter {
+  flex: 1;
+  min-width: 0;
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--topic-width)), 1fr));
+  gap: var(--s2) var(--s6);
+}
+.topic-grid button {
+  border-bottom: var(--line);
+}
+.plans-heading h1 {
+  margin: 0;
+}
+.plan-card {
+  width: 100%;
+  justify-content: space-between;
+  gap: var(--s6);
+  padding-inline: var(--s3);
+  border-radius: 0;
+}
+.plan-card:first-child {
+  background-color: var(--background-sunken);
+  border-top: var(--ring) solid var(--stroke-ornament);
+}
+.plan-card:first-child:hover {
+  background-color: var(--fill-hover);
+}
+.plan-desc,
+.genre-desc,
+.plan-day-note {
+  display: block;
+  max-width: 65ch;
+  font: var(--text-body);
+  color: var(--text-weak);
+  margin-top: var(--s1);
+}
+.plan-progress {
+  margin-top: var(--s4);
+  gap: var(--s4);
+}
+progress {
+  height: var(--s3);
+  accent-color: var(--text-weak);
+}
+.plan-reading-row {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--s3);
+}
+.plan-reading-info {
+  display: grid;
+  gap: var(--s1);
+}
+.plan-day-num {
+  font: var(--text-small);
+  color: var(--text-weak);
+}
+.plan-day-label {
+  font: var(--text-h4);
+}
+.plan-check {
+  align-self: start;
+}
+.plan-check span {
+  display: grid;
+  place-content: center;
+  border-radius: var(--radius-control);
+  width: var(--s6);
+  height: var(--s6);
+  border: var(--hairline) solid var(--stroke-strong);
+}
+.plan-check.checked span {
+  background: var(--fill-brand-strong);
+  color: var(--background-base);
+  border-color: var(--fill-brand-strong);
+}
+.genre-group {
+  padding-block: var(--s2);
+}
+.genre-summary {
+  display: flex;
+  justify-content: space-between;
+}
+.genre-summary::-webkit-details-marker {
+  display: none;
+}
+.genre-heading {
+  flex: 1;
+}
+.genre-name,
+.genre-book-name {
+  font: var(--text-h4);
+  color: var(--text-brand);
+}
+details[open] .genre-chevron {
+  transform: rotate(90deg);
+}
+.genre-books {
+  display: grid;
+  gap: var(--s2);
+  background: var(--background-sunken);
+}
+@media (max-width: 600px) {
+  .page {
+    padding-top: var(--s6);
+  }
+  .plan-reading-row {
+    grid-template-columns: auto 1fr;
+    gap: var(--s2);
+  }
+  .plan-read-btn {
+    grid-column: 2;
+  }
+  .entry-title {
+    font: var(--text-h4);
+  }
+  .plan-card {
+    padding-inline: var(--s2);
+    gap: var(--s2);
+  }
+  .genre-count {
+    display: none;
+  }
+  .verse-actions button {
+    padding-inline: var(--s2);
+  }
+}

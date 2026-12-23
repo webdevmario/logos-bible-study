@@ -2,43 +2,52 @@ import { Icon } from "../components";
 import { useApp } from "../context/AppContext";
 
 export default function NotesPage() {
-  const { notes, deleteNote } = useApp();
-  const entries = Object.entries(notes).sort(
-    (a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0),
-  );
-
-  if (entries.length === 0) {
-    return (
-      <div className="empty-state">
-        <Icon name="edit" size={48} />
-        <h2 style={{ margin: "16px 0 8px", fontWeight: 500, fontSize: 18 }}>No notes yet</h2>
-        <p style={{ color: "var(--text-secondary)", fontSize: 14 }}>
-          Click the pencil icon on any verse to add a note.
-        </p>
-      </div>
-    );
-  }
-
+  const { notes, deleteNote, openNoteModal, openReference, setActiveView } = useApp();
+  const entries = Object.entries(notes).sort((a, b) => b[1].updatedAt - a[1].updatedAt);
   return (
-    <div className="notes-panel">
-      <h2 style={{ margin: "0 0 20px", fontSize: 20, fontWeight: 500 }}>Your notes</h2>
+    <>
+      <h1>Notes</h1>
+      {!entries.length && (
+        <div className="empty">
+          <p>Select a verse and choose “Add note” to keep your thoughts here.</p>
+          <button className="primary" onClick={() => setActiveView("read")}>
+            <Icon name="read" />
+            Open reader
+          </button>
+        </div>
+      )}
       {entries.map(([ref, data]) => (
-        <div key={ref} className="note-card">
-          <div className="note-header">
-            <span className="note-ref">{ref}</span>
+        <article className="entry" key={ref}>
+          <div className="row spread wrap">
             <button
-              onClick={() => deleteNote(ref)}
-              className="icon-btn"
-              title="Delete note"
-              aria-label="Delete note"
+              className="text-link"
+              data-passage={ref}
+              onClick={() => openReference(ref, "notes")}
             >
-              <Icon name="trash" size={14} />
+              {ref}
+              <Icon name="chevronRight" />
             </button>
+            <span className="secondary">{new Date(data.updatedAt).toLocaleDateString()}</span>
           </div>
           <p className="note-text">{data.text}</p>
-          <span className="note-date">{new Date(data.updatedAt).toLocaleDateString()}</span>
-        </div>
+          <div className="row">
+            <button onClick={() => openNoteModal(ref)}>
+              <Icon name="edit" />
+              Edit note
+            </button>
+            <button
+              className="neutral"
+              onClick={() => {
+                if (window.confirm("Delete the note for " + ref + "? This can’t be undone."))
+                  deleteNote(ref);
+              }}
+            >
+              <Icon name="trash" />
+              Delete note
+            </button>
+          </div>
+        </article>
       ))}
-    </div>
+    </>
   );
 }

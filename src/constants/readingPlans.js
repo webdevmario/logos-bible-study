@@ -12,7 +12,7 @@ export const READING_PLANS = [
   {
     id: "gospel-of-john",
     title: "Gospel of John in 21 days",
-    description: "One chapter per day through John's Gospel — the best starting point for understanding who Jesus is and what He claimed.",
+    description: "One chapter per day through John's Gospel.",
     duration: 21,
     category: "beginner",
     readings: Array.from({ length: 21 }, (_, i) => ({
@@ -24,7 +24,7 @@ export const READING_PLANS = [
   {
     id: "psalms-30-day",
     title: "Psalms in 30 days",
-    description: "Five Psalms per day for a month. Poetry, worship, lament, and praise — the prayer book of the Bible.",
+    description: "Five Psalms per day for a month. Poetry, worship, lament, and praise.",
     duration: 30,
     category: "devotional",
     readings: Array.from({ length: 30 }, (_, i) => ({
@@ -38,7 +38,7 @@ export const READING_PLANS = [
   },
   {
     id: "romans-deep-dive",
-    title: "Romans deep study — 16 days",
+    title: "Romans in 16 days",
     description: "One chapter per day through Paul's masterwork on salvation, grace, and Christian living. The theological backbone of the New Testament.",
     duration: 16,
     category: "study",
@@ -50,7 +50,7 @@ export const READING_PLANS = [
   },
   {
     id: "genesis-foundations",
-    title: "Genesis — 50 days of foundations",
+    title: "Genesis in 50 days",
     description: "The first book of the Bible: creation, the fall, the flood, Abraham, Isaac, Jacob, and Joseph. Every story that follows builds on this.",
     duration: 50,
     category: "study",
@@ -63,7 +63,7 @@ export const READING_PLANS = [
   {
     id: "proverbs-31-day",
     title: "Proverbs in 31 days",
-    description: "One chapter per day — practical wisdom for daily life. Many people read the Proverb matching today's date each month.",
+    description: "One chapter of practical wisdom per day. Many people read the Proverb matching today's date each month.",
     duration: 31,
     category: "devotional",
     readings: Array.from({ length: 31 }, (_, i) => ({
@@ -74,7 +74,7 @@ export const READING_PLANS = [
   },
   {
     id: "life-of-jesus",
-    title: "The life of Jesus — 28 days",
+    title: "The life of Jesus in 28 days",
     description: "Walk through the four Gospels chronologically, covering the major events from birth to resurrection.",
     duration: 28,
     category: "beginner",
@@ -111,9 +111,9 @@ export const READING_PLANS = [
   },
   {
     id: "new-testament-90",
-    title: "New Testament in 90 days",
-    description: "Read through the entire New Testament in three months — roughly 3 chapters per day.",
-    duration: 90,
+    title: "New Testament in 87 days",
+    description: "Read through the entire New Testament in three months, 3 chapters per day.",
+    duration: 87,
     category: "comprehensive",
     readings: (() => {
       const ntBooks = [
@@ -139,14 +139,13 @@ export const READING_PLANS = [
           allChapters.push({ book: book.name, chapter: ch });
         }
       }
-      // Distribute ~3 chapters per day across 90 days
-      const perDay = Math.ceil(allChapters.length / 90);
+      // Keep existing day assignments and count only days with readings.
+      const perDay = 3;
       const readings = [];
-      for (let d = 0; d < 90; d++) {
+      for (let d = 0; d * perDay < allChapters.length; d++) {
         const start = d * perDay;
         const end = Math.min(start + perDay, allChapters.length);
         const dayPassages = allChapters.slice(start, end);
-        if (dayPassages.length === 0) break;
         const first = dayPassages[0];
         const last = dayPassages[dayPassages.length - 1];
         const label =

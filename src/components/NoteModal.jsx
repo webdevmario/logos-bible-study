@@ -1,52 +1,51 @@
 import { useState } from "react";
-import Icon from "./Icon";
 import { useApp } from "../context/AppContext";
+import Dialog from "./Dialog";
 
 export default function NoteModal() {
-  const { noteModal, saveNote, closeNoteModal } = useApp();
-  const [text, setText] = useState(noteModal?.existing || "");
-
-  if (!noteModal) return null;
-
-  const handleSave = () => {
-    saveNote(noteModal.ref, text);
+  const {
+    noteModal: { ref, existing, verseText },
+    saveNote,
+    closeNoteModal,
+  } = useApp();
+  const [text, setText] = useState(existing);
+  function close() {
+    if (text === existing || window.confirm("Discard changes to this note?")) closeNoteModal();
+  }
+  function save(e) {
+    e.preventDefault();
+    saveNote(ref, text.trim());
     closeNoteModal();
-  };
-
+  }
   return (
-    <div className="modal-overlay" onClick={closeNoteModal}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 500 }}>
-            Note — {noteModal.ref}
-          </h3>
-          <button onClick={closeNoteModal} className="icon-btn">
-            <Icon name="x" size={18} />
-          </button>
-        </div>
-        {noteModal.verseText && (
-          <p className="modal-verse-preview">
-            {noteModal.verseText.slice(0, 200)}
-            {noteModal.verseText.length > 200 ? "..." : ""}
-          </p>
-        )}
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Write your thoughts, reflections, or study notes here..."
-          className="note-textarea"
-          autoFocus
-          rows={6}
-        />
-        <div className="modal-actions">
-          <button onClick={closeNoteModal} className="btn-secondary">
-            Cancel
-          </button>
-          <button onClick={handleSave} className="btn-primary" disabled={!text.trim()}>
+    <Dialog
+      title={ref}
+      onClose={close}
+      actions={
+        <>
+          <button className="primary" type="submit" form="note-form">
             Save note
           </button>
-        </div>
-      </div>
-    </div>
+          <button onClick={close}>Cancel</button>
+        </>
+      }
+    >
+      {verseText && <blockquote>{verseText}</blockquote>}
+      <form id="note-form" onSubmit={save}>
+        <label>
+          Note (required)
+          <textarea
+            data-initial
+            value={text}
+            rows={6}
+            required
+            onChange={(e) => {
+              setText(e.target.value);
+              e.target.setCustomValidity(e.target.value.trim() ? "" : "Write a note first.");
+            }}
+          />
+        </label>
+      </form>
+    </Dialog>
   );
 }

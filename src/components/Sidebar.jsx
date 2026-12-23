@@ -1,66 +1,98 @@
-import { useState } from "react";
+import { useState, useLayoutEffect, useRef } from "react";
 import Icon from "./Icon";
 import { BOOKS } from "../constants";
 import { useApp } from "../context/AppContext";
 
-export default function Sidebar() {
-  const { book, setBook, setChapter, setActiveView, sidebarOpen, setSidebarOpen } = useApp();
-  const [expandedTestament, setExpandedTestament] = useState(null);
-
-  const handleBookSelect = (b) => {
-    setBook(b);
-    setChapter(1);
-    setActiveView("read");
-    setSidebarOpen(false);
-  };
-
-  const testaments = [
-    { label: "Old Testament", key: "old", books: BOOKS.old },
-    { label: "New Testament", key: "new", books: BOOKS.new },
-  ];
-
+export default function Sidebar({ onClose, mobile = false }) {
+  const { book, navigate } = useApp();
+  const [query, setQuery] = useState("");
+  const [expanded, setExpanded] = useState(book.testament);
+  const selected = useRef(null);
+  const filter = query.trim().toLowerCase();
+  const groups = [
+    ["OT", "Old Testament", BOOKS.old],
+    ["NT", "New Testament", BOOKS.new],
+  ].map(([key, name, books]) => ({
+    key,
+    name,
+    books: books.filter((b) => b.name.toLowerCase().includes(filter)),
+  }));
+  useLayoutEffect(() => {
+    if (!filter) selected.current?.scrollIntoView?.({ block: "nearest" });
+  }, [expanded, filter]);
   return (
-    <>
-      {sidebarOpen && (
-        <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />
+    <div className="book-index">
+      {!mobile && (
+        <header className="row spread">
+          <h2>Books</h2>
+          <button aria-label="Hide books" onClick={onClose}>
+            <Icon name="panel" size={20} />
+          </button>
+        </header>
       )}
-      <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
-        <div className="sidebar-header">
-          <h2 className="sidebar-title">Books</h2>
-        </div>
-        <div className="sidebar-scroll">
-          {testaments.map(({ label, key, books: bookList }) => (
-            <div key={key}>
-              <button
-                className="testament-toggle"
-                onClick={() =>
-                  setExpandedTestament(expandedTestament === key ? null : key)
-                }
-              >
-                <span>{label}</span>
-                <Icon
-                  name={expandedTestament === key ? "chevronLeft" : "chevronRight"}
-                  size={14}
-                />
-              </button>
-              {expandedTestament === key && (
+      <div className="filter">
+        <Icon name="search" size={20} />
+        <input
+          type="search"
+          autoComplete="off"
+          aria-label="Find a book"
+          placeholder="Find a book"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        {query && (
+          <button aria-label="Clear book search" onClick={() => setQuery("")}>
+            <Icon name="x" />
+          </button>
+        )}
+      </div>
+      {groups.every((g) => !g.books.length) && <p role="status">No books found</p>}
+      <div className="testaments">
+        {groups.map(({ key, name, books }) => {
+          if (!books.length) return null;
+          const open = !!filter || expanded === key;
+          return (
+            <section className={open ? "expanded" : ""} key={key}>
+              {filter ? (
+                <h3 className="eyebrow">{name}</h3>
+              ) : (
+                <button
+                  className="testament eyebrow spread"
+                  aria-expanded={open}
+                  onClick={() => setExpanded(open ? null : key)}
+                >
+                  {name}
+                  <Icon name={open ? "down" : "chevronRight"} />
+                </button>
+              )}
+              {open && (
                 <div className="book-list">
-                  {bookList.map((b) => (
-                    <button
-                      key={b.id}
-                      className={`book-item ${book?.id === b.id ? "active" : ""}`}
-                      onClick={() => handleBookSelect(b)}
-                    >
-                      <span className="book-name">{b.name}</span>
-                      <span className="book-chapters-count">{b.chapters}</span>
-                    </button>
-                  ))}
+                  {books.map((b) => {
+                    const active = b.id === book.id;
+                    return (
+                      <button
+                        className="book-item spread"
+                        key={b.id}
+                        aria-current={active ? "page" : undefined}
+                        ref={active ? selected : null}
+                        onClick={() => {
+                          navigate(b, 1);
+                          setQuery("");
+                          setExpanded(b.testament);
+                          if (mobile) onClose();
+                        }}
+                      >
+                        {b.name}
+                        <span className="count">{b.chapters}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
-            </div>
-          ))}
-        </div>
-      </aside>
-    </>
+            </section>
+          );
+        })}
+      </div>
+    </div>
   );
 }
