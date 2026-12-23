@@ -1,44 +1,49 @@
 import { Icon } from "../components";
-import { ALL_BOOKS } from "../constants";
 import { useApp } from "../context/AppContext";
 
 export default function BookmarksPage() {
-  const { bookmarks, toggleBookmark, navigate } = useApp();
-
-  if (bookmarks.length === 0) {
-    return (
-      <div className="empty-state">
-        <Icon name="bookmark" size={48} />
-        <h2 style={{ margin: "16px 0 8px", fontWeight: 500, fontSize: 18 }}>No bookmarks yet</h2>
-        <p style={{ color: "var(--text-secondary)", fontSize: 14 }}>
-          Bookmark verses you want to revisit.
-        </p>
-      </div>
-    );
-  }
-
+  const { bookmarks, previews, toggleBookmark, openReference, setActiveView } = useApp();
   return (
-    <div className="bookmarks-list">
-      <h2 style={{ margin: "0 0 20px", fontSize: 20, fontWeight: 500 }}>Bookmarks</h2>
-      {bookmarks.map((ref) => (
-        <div key={ref} className="bookmark-item">
-          <span
-            className="bookmark-ref"
-            onClick={() => {
-              const match = ref.match(/^(.+?)\s+(\d+):(\d+)$/);
-              if (match) {
-                const bookData = ALL_BOOKS.find((b) => b.name === match[1]);
-                if (bookData) navigate(bookData, parseInt(match[2]));
-              }
-            }}
-          >
-            {ref}
-          </span>
-          <button onClick={() => toggleBookmark(ref)} className="icon-btn" title="Remove">
-            <Icon name="x" size={14} />
+    <>
+      <h1>Saved verses</h1>
+      {!bookmarks.length && (
+        <div className="empty">
+          <p>Select a verse and choose “Save verse” to find it here later.</p>
+          <button className="primary" onClick={() => setActiveView("read")}>
+            <Icon name="read" />
+            Open reader
           </button>
         </div>
+      )}
+      {bookmarks.map((ref) => (
+        <article className="entry" key={ref}>
+          <div className="row spread wrap">
+            <button
+              className="text-link"
+              data-passage={ref}
+              onClick={() => openReference(ref, "saved verses")}
+            >
+              <Icon name="bookmarkFilled" />
+              {ref}
+              <Icon name="chevronRight" />
+            </button>
+            <button
+              className="neutral"
+              onClick={() => {
+                if (window.confirm("Remove " + ref + " from saved verses?")) toggleBookmark(ref);
+              }}
+            >
+              <Icon name="x" />
+              Remove
+            </button>
+          </div>
+          {previews[ref] && (
+            <p className="scripture">
+              {previews[ref].text} <span className="secondary">{previews[ref].version}</span>
+            </p>
+          )}
+        </article>
       ))}
-    </div>
+    </>
   );
 }

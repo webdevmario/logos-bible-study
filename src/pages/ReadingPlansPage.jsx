@@ -10,28 +10,27 @@ import {
 } from "../constants";
 import { useApp } from "../context/AppContext";
 
-function PlanCard({ plan, onSelect, progress }) {
-  const completed = progress ? progress.completedDays.size : 0;
-  const pct = Math.round((completed / plan.duration) * 100);
+function Progress({ plan, completed }) {
+  const total = plan.readings.length;
+  return (
+    <span className="plan-progress row wrap">
+      <progress value={completed} max={total} aria-label="Completed days" />
+      <span>
+        {completed} of {total} days ({Math.round((completed / total) * 100)}%)
+      </span>
+    </span>
+  );
+}
 
+function PlanCard({ plan, onSelect, progress }) {
   return (
     <button className="plan-card" onClick={() => onSelect(plan)}>
-      <div className="plan-card-top">
-        <span className="plan-category">{plan.category}</span>
-        <span className="plan-duration">{plan.duration} days</span>
-      </div>
-      <h3 className="plan-title">{plan.title}</h3>
-      <p className="plan-desc">{plan.description}</p>
-      {progress && (
-        <div className="plan-progress">
-          <div className="plan-progress-bar">
-            <div className="plan-progress-fill" style={{ width: `${pct}%` }} />
-          </div>
-          <span className="plan-progress-label">
-            {completed}/{plan.duration} days ({pct}%)
-          </span>
-        </div>
-      )}
+      <span>
+        <span className="entry-title">{plan.title}</span>
+        <span className="plan-desc">{plan.description}</span>
+        {progress && <Progress plan={plan} completed={progress.completedDays.size} />}
+      </span>
+      <Icon name="chevronRight" size={22} />
     </button>
   );
 }
@@ -45,7 +44,12 @@ function PlanDetail({ plan, onBack }) {
   const { navigateInPlan, openPlan } = useApp();
   const lastReadRef = useRef(null);
   const [progress, setProgress] = useState(
-    () => getReadingPlanProgress(plan.id) || { planId: plan.id, startDate: Date.now(), completedDays: new Set() },
+    () =>
+      getReadingPlanProgress(plan.id) || {
+        planId: plan.id,
+        startDate: Date.now(),
+        completedDays: new Set(),
+      },
   );
 
   // Coming back from the reader: return to the day that was open. Otherwise start at the top.
@@ -86,43 +90,36 @@ function PlanDetail({ plan, onBack }) {
   );
 
   const completed = progress.completedDays.size;
-  const pct = Math.round((completed / plan.duration) * 100);
 
   return (
     <div className="plan-detail">
       <button onClick={onBack} className="back-link">
         <Icon name="chevronLeft" size={16} /> All plans
       </button>
-      <h2 className="topic-title">{plan.title}</h2>
-      <p style={{ color: "var(--text-secondary)", fontSize: 14, lineHeight: 1.5, margin: "0 0 16px" }}>
-        {plan.description}
-      </p>
-
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20, flexWrap: "wrap" }}>
-        <div className="plan-progress" style={{ flex: 1, minWidth: 200 }}>
-          <div className="plan-progress-bar">
-            <div className="plan-progress-fill" style={{ width: `${pct}%` }} />
-          </div>
-          <span className="plan-progress-label">
-            {completed}/{plan.duration} days ({pct}%)
-          </span>
-        </div>
-      </div>
-
+      <h1>{plan.title}</h1>
+      <p>{plan.description}</p>
+      <Progress plan={plan} completed={completed} />
       <div className="plan-readings">
         {plan.readings.map((reading) => {
           const isDone = progress.completedDays.has(reading.day);
           return (
-            <div key={reading.day} className={`plan-reading-row ${reading.note ? "has-note" : ""} ${isDone ? "completed" : ""}`}>
+            <div
+              key={reading.day}
+              className={`plan-reading-row ${reading.note ? "has-note" : ""} ${isDone ? "completed" : ""}`}
+            >
               <button
                 className={`plan-check ${isDone ? "checked" : ""}`}
                 onClick={() => toggleDay(reading.day)}
+                aria-pressed={isDone}
+                aria-describedby={"day-" + reading.day}
                 aria-label={isDone ? "Mark incomplete" : "Mark complete"}
               >
-                {isDone && <Icon name="check" size={14} />}
+                <span>{isDone && <Icon name="check" size={18} />}</span>
               </button>
               <div className="plan-reading-info">
-                <span className="plan-day-num">Day {reading.day}</span>
+                <span className="plan-day-num" id={"day-" + reading.day}>
+                  Day {reading.day}
+                </span>
                 <span className="plan-day-label">{reading.label}</span>
                 {reading.note && (
                   <>
@@ -133,6 +130,7 @@ function PlanDetail({ plan, onBack }) {
               </div>
               <button
                 ref={reading.day === openPlan?.day ? lastReadRef : null}
+                data-passage={"day-" + reading.day}
                 className="read-context-btn plan-read-btn"
                 onClick={() => handleReadDay(reading)}
                 aria-label={`Read day ${reading.day}: ${reading.label}`}
@@ -148,14 +146,10 @@ function PlanDetail({ plan, onBack }) {
 }
 
 function GenreGuide() {
-  const { navigate } = useApp();
+  const { openReference } = useApp();
   return (
-    <section className="genre-guide">
+    <section className="genre-guide" id="genres" tabIndex={-1}>
       <h2 className="genre-guide-title">Books by type of writing</h2>
-      <p className="genre-guide-intro">
-        The Bible is a library, not one long story. Knowing what kind of book you&apos;re opening
-        helps.
-      </p>
       {GENRES.map(({ name, description, books }) => (
         <details key={name} className="genre-group">
           <summary className="genre-summary">
@@ -170,7 +164,12 @@ function GenreGuide() {
           </summary>
           <div className="genre-books">
             {books.map(({ book, about }) => (
-              <button key={book.id} className="genre-book" onClick={() => navigate(book, 1)}>
+              <button
+                key={book.id}
+                className="genre-book"
+                data-passage={book.name + " 1"}
+                onClick={() => openReference(book.name + " 1", "books by type of writing")}
+              >
                 <span className="genre-book-name">{book.name}</span>
                 <span className="genre-desc">{about}</span>
               </button>
@@ -196,11 +195,19 @@ export default function ReadingPlansPage() {
 
   return (
     <div className="plans-panel">
-      <h2 style={{ margin: "0 0 4px", fontSize: 20, fontWeight: 500 }}>Reading plans</h2>
-      <p style={{ margin: "0 0 24px", color: "var(--text-secondary)", fontSize: 14, lineHeight: 1.5 }}>
-        Structured daily reading to guide you through the Bible. Track your progress and read at your
-        pace.
-      </p>
+      <div className="row spread wrap plans-heading">
+        <h1>Reading plans</h1>
+        <button
+          className="text-link"
+          onClick={() => {
+            const guide = document.getElementById("genres");
+            guide.focus();
+            guide.scrollIntoView({ block: "start" });
+          }}
+        >
+          Books by type of writing <Icon name="down" />
+        </button>
+      </div>
       <div className="plans-grid">
         {READING_PLANS.map((plan) => (
           <PlanCard

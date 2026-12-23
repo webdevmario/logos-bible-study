@@ -1,104 +1,87 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { fetchVerse } from "../api";
 import { Icon } from "../components";
-import { TOPIC_CATEGORIES, ALL_BOOKS } from "../constants";
+import { TOPIC_CATEGORIES } from "../constants";
 import { useApp } from "../context/AppContext";
 
-function parseVerseRef(ref) {
-  const match = ref.match(/^(.+?)\s+(\d+):(.+)$/);
-  if (!match) return null;
-  const bookData = ALL_BOOKS.find((b) => b.name === match[1]);
-  if (!bookData) return null;
-  return { book: bookData, chapter: parseInt(match[2]) };
+function Passages({ topic, translation }) {
+  const { openReference } = useApp();
+  const [texts, setTexts] = useState({});
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      for (const ref of topic.verses) {
+        if (controller.signal.aborted) return;
+        let text;
+        try {
+          const data = await fetchVerse(ref, translation.id, { signal: controller.signal });
+          text = data.text;
+        } catch {
+          text = null;
+        }
+        if (!controller.signal.aborted) setTexts((prev) => ({ ...prev, [ref]: text || null }));
+      }
+    }
+    load();
+    return () => controller.abort();
+  }, [topic, translation]);
+  return topic.verses.map((ref) => (
+    <article className="entry" key={ref}>
+      <div className="row spread wrap">
+        <h2>{ref}</h2>
+        <button
+          className="text-link"
+          data-passage={ref}
+          onClick={() => openReference(ref, topic.label)}
+        >
+          Read in context
+          <Icon name="chevronRight" />
+        </button>
+      </div>
+      {texts[ref] === null ? (
+        <div className="error-msg">
+          <Icon name="alert" />
+          Preview unavailable. Open the chapter to try again.
+        </div>
+      ) : (
+        <p className="scripture">{texts[ref] || "Loading…"}</p>
+      )}
+    </article>
+  ));
 }
 
 export default function TopicsPage() {
-  const { translation, navigateWithReturn } = useApp();
-  const [selectedTopic, setSelectedTopic] = useState(null);
-  const [verseData, setVerseData] = useState({});
-
-  const loadVerse = useCallback(
-    async (ref) => {
-      if (verseData[ref]) return;
-      try {
-        const data = await fetchVerse(ref, translation.id);
-        setVerseData((prev) => ({ ...prev, [ref]: data }));
-      } catch {
-        // silently fail — verse will show without text
-      }
-    },
-    [translation, verseData],
-  );
-
+  const { topic, setTopic, translation } = useApp();
   useEffect(() => {
-    if (selectedTopic) {
-      selectedTopic.verses.forEach((ref) => loadVerse(ref));
-    }
-  }, [selectedTopic, loadVerse]);
-
-  if (selectedTopic) {
+    document.querySelector(".content-area").scrollTop = 0;
+  }, [topic]);
+  if (topic)
     return (
-      <div className="topics-detail">
-        <button onClick={() => setSelectedTopic(null)} className="back-link">
-          <Icon name="chevronLeft" size={16} /> Back to topics
+      <>
+        <button className="back-link" onClick={() => setTopic(null)}>
+          <Icon name="chevronLeft" />
+          All topics
         </button>
-        <h2 className="topic-title">{selectedTopic.label}</h2>
-        <div className="topic-verses">
-          {selectedTopic.verses.map((ref) => {
-            const parsed = parseVerseRef(ref);
-            return (
-              <div key={ref} className="topic-verse-card">
-                <div className="topic-verse-header">
-                  <h4 className="topic-verse-ref">{ref}</h4>
-                  {parsed && (
-                    <button
-                      className="read-context-btn"
-                      onClick={() =>
-                        navigateWithReturn(parsed.book, parsed.chapter, selectedTopic.label)
-                      }
-                      title="Read in full chapter context"
-                    >
-                      Read in context <Icon name="chevronRight" size={13} />
-                    </button>
-                  )}
-                </div>
-                {verseData[ref] ? (
-                  <p className="topic-verse-text">{verseData[ref].text}</p>
-                ) : (
-                  <div style={{ color: "var(--text-tertiary)", fontSize: 13 }}>Loading...</div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
+        <h1>{topic.label}</h1>
+        <Passages key={translation.id} topic={topic} translation={translation} />
+      </>
     );
-  }
-
   return (
-    <div className="topics-panel">
-      <h2 style={{ margin: "0 0 4px", fontSize: 20, fontWeight: 500, color: "var(--text-primary)" }}>
-        What does the Bible say?
-      </h2>
-      <p style={{ margin: "0 0 24px", color: "var(--text-secondary)", fontSize: 14, lineHeight: 1.5 }}>
-        Find relevant scripture for whatever you&apos;re experiencing today.
-      </p>
+    <>
+      <h1>What does the Bible say?</h1>
       {TOPIC_CATEGORIES.map((cat) => (
-        <div key={cat.name} className="topic-category">
-          <h3 className="topic-cat-name">{cat.name}</h3>
+        <section key={cat.name}>
+          <h2>{cat.name}</h2>
           <div className="topic-grid">
-            {cat.topics.map((topic) => (
-              <button
-                key={topic.label}
-                className="topic-chip"
-                onClick={() => setSelectedTopic(topic)}
-              >
-                {topic.label}
+            {cat.topics.map((item) => (
+              <button className="spread" key={item.label} onClick={() => setTopic(item)}>
+                {item.label}
+                <Icon name="chevronRight" />
               </button>
             ))}
           </div>
-        </div>
+        </section>
       ))}
-    </div>
+    </>
   );
 }

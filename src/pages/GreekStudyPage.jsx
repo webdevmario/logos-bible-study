@@ -2,44 +2,28 @@ import { useState } from "react";
 import { GREEK_WORD_STUDIES } from "../constants";
 
 export default function GreekStudyPage() {
-  const [selectedWord, setSelectedWord] = useState(null);
-  const words = Object.keys(GREEK_WORD_STUDIES);
-
+  const [word, setWord] = useState("love");
   return (
-    <div className="greek-panel">
-      <h2 style={{ margin: "0 0 4px", fontSize: 20, fontWeight: 500 }}>Greek word studies</h2>
-      <p style={{ margin: "0 0 20px", color: "var(--text-secondary)", fontSize: 14, lineHeight: 1.5 }}>
-        Explore original Greek meanings to deepen your understanding. The New Testament was written
-        in Koine Greek — nuances often lost in English translation reveal richer theology.
-      </p>
-      <div className="greek-word-grid">
-        {words.map((w) => (
-          <button
-            key={w}
-            className={`greek-word-btn ${selectedWord === w ? "active" : ""}`}
-            onClick={() => setSelectedWord(selectedWord === w ? null : w)}
-          >
+    <>
+      <h1>Greek word studies</h1>
+      <div className="row wrap words">
+        {Object.keys(GREEK_WORD_STUDIES).map((w) => (
+          <button key={w} aria-pressed={word === w} onClick={() => setWord(w)}>
             {w}
           </button>
         ))}
       </div>
-      {selectedWord && (
-        <div className="greek-entries">
-          {GREEK_WORD_STUDIES[selectedWord].map((entry, i) => (
-            <div key={i} className="greek-entry">
-              <div className="greek-header">
-                <span className="greek-char">{entry.greek}</span>
-                <span className="greek-translit">{entry.transliteration}</span>
-                {entry.strongs !== "N/A" && (
-                  <span className="greek-strongs">{entry.strongs}</span>
-                )}
-              </div>
-              <p className="greek-meaning">{entry.meaning}</p>
-              <p className="greek-usage">{entry.usage}</p>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+      {GREEK_WORD_STUDIES[word].map((entry) => (
+        <article className="entry" key={entry.greek}>
+          <div className="row wrap">
+            <h2 lang="grc">{entry.greek}</h2>
+            <strong>{entry.transliteration}</strong>
+            {entry.strongs !== "N/A" && <span className="secondary">{entry.strongs}</span>}
+          </div>
+          <p>{entry.meaning}</p>
+          <p className="secondary">{entry.usage}</p>
+        </article>
+      ))}
+    </>
   );
 }
