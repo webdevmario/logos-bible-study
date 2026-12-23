@@ -453,6 +453,62 @@
 .plan-reading-info { flex: 1; display: flex; align-items: baseline; gap: 8px; }
 .plan-day-num { font-size: 12px; color: var(--text-tertiary); font-weight: 500; min-width: 50px; }
 .plan-day-label { font-size: 14px; color: var(--text-primary); }
+/* Days with an intro stack their text; plans without notes keep the one-line row. */
+.plan-reading-row.has-note { align-items: flex-start; padding: 16px; }
+.has-note .plan-reading-info { flex-direction: column; align-items: flex-start; gap: 4px; }
+.has-note .plan-day-num { color: var(--text-secondary); }
+.has-note .plan-day-label { font-size: 16px; line-height: 24px; font-weight: 500; }
+.plan-day-passages { font-size: 14px; line-height: 20px; color: var(--text-secondary); }
+.plan-day-note { font-size: 16px; line-height: 24px; color: var(--text-primary); margin: 4px 0 0; }
+.plan-reading-row.has-note.completed { opacity: 1; }
+.has-note.completed .plan-day-label { color: var(--text-secondary); }
+/* Bigger hit areas without changing how the controls look. */
+.plan-check, .plan-read-btn { position: relative; }
+.plan-check::before { content: ""; position: absolute; inset: -12px; }
+.plan-read-btn::before { content: ""; position: absolute; inset: -12px 0; }
+.plan-read-btn { color: var(--text-secondary); }
+.plan-check:focus-visible, .plan-read-btn:focus-visible, .plan-day-nav-btn:focus-visible,
+.genre-summary:focus-visible, .genre-book:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ── Plan day navigation (reader) ── */
+.plan-day-nav {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-light);
+}
+.plan-day-nav-status { font-size: 14px; color: var(--text-secondary); }
+.plan-day-nav-btn {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 16px;
+  border: 1px solid var(--accent); border-radius: 8px; background: var(--bg-card); color: var(--accent);
+  font-family: var(--font-body); font-size: 16px; font-weight: 500; cursor: pointer; transition: background 0.15s;
+}
+.plan-day-nav-btn:hover { background: var(--accent-light); color: var(--accent-hover); }
+
+/* ── Genre guide ── */
+.genre-guide { margin-top: 40px; }
+.genre-guide-title { font-size: 20px; line-height: 28px; font-weight: 500; }
+.genre-guide-intro { font-size: 14px; line-height: 20px; color: var(--text-secondary); margin: 4px 0 16px; }
+.genre-group { border-bottom: 1px solid var(--border-light); }
+.genre-summary {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 0;
+  cursor: pointer; list-style: none;
+}
+.genre-summary::-webkit-details-marker { display: none; }
+.genre-summary:hover .genre-name { color: var(--accent); }
+.genre-heading { flex: 1; display: flex; flex-direction: column; }
+.genre-name { font-size: 16px; line-height: 24px; font-weight: 500; }
+.genre-desc, .genre-count { font-size: 14px; line-height: 20px; color: var(--text-secondary); }
+.genre-count { white-space: nowrap; }
+.genre-chevron { color: var(--text-secondary); flex-shrink: 0; transition: transform 0.15s; }
+.genre-group[open] .genre-chevron { transform: rotate(90deg); }
+.genre-books { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; padding: 4px 0 16px; }
+.genre-book {
+  display: flex; flex-direction: column; min-height: 64px; padding: 8px 16px; text-align: left;
+  border: 1px solid var(--border-medium); border-radius: 8px;
+  background: var(--bg-card); color: var(--text-primary); font-family: var(--font-body);
+  cursor: pointer; transition: border-color 0.15s, background 0.15s;
+}
+.genre-book-name { font-size: 16px; line-height: 24px; font-weight: 500; }
+.genre-book:hover { border-color: var(--accent); background: var(--accent-light); }
 
 /* ── AI Study ── */
 .ai-study-panel { animation: fadeIn 0.3s ease; }

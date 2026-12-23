@@ -13,6 +13,7 @@ export function AppProvider({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [noteModal, setNoteModal] = useState(null);
   const [returnTo, setReturnTo] = useState(null);
+  const [openPlan, setOpenPlan] = useState(null); // { id, day } of the plan shown on the Plans page
 
   // Persistent state
   const { notes, saveNote, deleteNote } = useNotes();
@@ -39,6 +40,15 @@ export function AppProvider({ children }) {
     },
     [],
   );
+
+  // Open one passage of a plan day. The reader uses `reading` to offer the day's next chapter.
+  const navigateInPlan = useCallback((plan, reading, bookData, ch) => {
+    setBook(bookData);
+    setChapter(ch);
+    setOpenPlan({ id: plan.id, day: reading.day });
+    setReturnTo({ view: "plans", label: plan.title, reading });
+    setActiveView("read");
+  }, []);
 
   const returnToPrevious = useCallback(() => {
     if (returnTo) {
@@ -71,7 +81,10 @@ export function AppProvider({ children }) {
     returnTo,
     navigate,
     navigateWithReturn,
+    navigateInPlan,
     returnToPrevious,
+    openPlan,
+    setOpenPlan,
 
     // Notes & bookmarks
     notes,
