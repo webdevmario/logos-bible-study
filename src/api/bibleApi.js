@@ -1,3 +1,4 @@
+import genesis from "../constants/genesis1.json";
 import { ALL_BOOKS } from "../constants/books";
 
 const BASE_URL = "https://bible-api.com";
@@ -74,6 +75,14 @@ async function fetchChapterFromBolls(bookName, chapter, translation, options) {
  */
 export async function fetchChapter(bookName, chapter, translation = "web", options = {}) {
   const ref = `${bookName} ${chapter}`;
+  // The opening page is bundled so first visits need no API request.
+  if (bookName === "Genesis" && chapter === 1 && translation === "web") {
+    return {
+      reference: ref,
+      translation_id: translation,
+      verses: genesis.map((text, i) => ({ book_name: bookName, chapter, verse: i + 1, text })),
+    };
+  }
   // Without this option, "Philemon 1" means verse 1, not the whole one-chapter book.
   const url = `${BASE_URL}/${encodeURIComponent(ref)}?translation=${translation}&single_chapter_book_matching=indifferent`;
   try {

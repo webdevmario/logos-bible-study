@@ -10,7 +10,9 @@ export function useReadingHistory() {
     (bookId, chapter) => {
       setHistory((prev) => {
         const entry = { book: bookId, chapter, timestamp: Date.now() };
-        const filtered = prev.filter((h) => !(h.book === bookId && h.chapter === chapter));
+        const filtered = Array.isArray(prev)
+          ? prev.filter((h) => h && !(h.book === bookId && h.chapter === chapter))
+          : [];
         return [entry, ...filtered].slice(0, MAX_HISTORY);
       });
     },
