@@ -1,8 +1,10 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { Icon } from "../components";
 import {
   READING_PLANS,
   ALL_BOOKS,
+  GENRES,
+  formatPassages,
   getReadingPlanProgress,
   saveReadingPlanProgress,
 } from "../constants";
@@ -34,11 +36,28 @@ function PlanCard({ plan, onSelect, progress }) {
   );
 }
 
+function scrollToTop() {
+  const scroller = document.querySelector(".content-area");
+  if (scroller) scroller.scrollTop = 0;
+}
+
 function PlanDetail({ plan, onBack }) {
-  const { navigate } = useApp();
+  const { navigateInPlan, openPlan } = useApp();
+  const lastReadRef = useRef(null);
   const [progress, setProgress] = useState(
     () => getReadingPlanProgress(plan.id) || { planId: plan.id, startDate: Date.now(), completedDays: new Set() },
   );
+
+  // Coming back from the reader: return to the day that was open. Otherwise start at the top.
+  useEffect(() => {
+    const lastRead = lastReadRef.current;
+    if (lastRead) {
+      lastRead.scrollIntoView?.({ block: "center" });
+      lastRead.focus({ preventScroll: true });
+    } else {
+      scrollToTop();
+    }
+  }, []);
 
   const toggleDay = useCallback(
     (dayNum) => {
@@ -61,9 +80,9 @@ function PlanDetail({ plan, onBack }) {
       const first = reading.passages[0];
       if (!first) return;
       const bookData = ALL_BOOKS.find((b) => b.name === first.book);
-      if (bookData) navigate(bookData, first.chapter);
+      if (bookData) navigateInPlan(plan, reading, bookData, first.chapter);
     },
-    [navigate],
+    [navigateInPlan, plan],
   );
 
   const completed = progress.completedDays.size;
@@ -94,7 +113,7 @@ function PlanDetail({ plan, onBack }) {
         {plan.readings.map((reading) => {
           const isDone = progress.completedDays.has(reading.day);
           return (
-            <div key={reading.day} className={`plan-reading-row ${isDone ? "completed" : ""}`}>
+            <div key={reading.day} className={`plan-reading-row ${reading.note ? "has-note" : ""} ${isDone ? "completed" : ""}`}>
               <button
                 className={`plan-check ${isDone ? "checked" : ""}`}
                 onClick={() => toggleDay(reading.day)}
@@ -105,8 +124,19 @@ function PlanDetail({ plan, onBack }) {
               <div className="plan-reading-info">
                 <span className="plan-day-num">Day {reading.day}</span>
                 <span className="plan-day-label">{reading.label}</span>
+                {reading.note && (
+                  <>
+                    <span className="plan-day-passages">{formatPassages(reading.passages)}</span>
+                    <p className="plan-day-note">{reading.note}</p>
+                  </>
+                )}
               </div>
-              <button className="read-context-btn" onClick={() => handleReadDay(reading)}>
+              <button
+                ref={reading.day === openPlan?.day ? lastReadRef : null}
+                className="read-context-btn plan-read-btn"
+                onClick={() => handleReadDay(reading)}
+                aria-label={`Read day ${reading.day}: ${reading.label}`}
+              >
                 Read <Icon name="chevronRight" size={13} />
               </button>
             </div>
@@ -117,11 +147,51 @@ function PlanDetail({ plan, onBack }) {
   );
 }
 
+function GenreGuide() {
+  const { navigate } = useApp();
+  return (
+    <section className="genre-guide">
+      <h2 className="genre-guide-title">Books by type of writing</h2>
+      <p className="genre-guide-intro">
+        The Bible is a library, not one long story. Knowing what kind of book you&apos;re opening
+        helps.
+      </p>
+      {GENRES.map(({ name, description, books }) => (
+        <details key={name} className="genre-group">
+          <summary className="genre-summary">
+            <span className="genre-heading">
+              <span className="genre-name">{name}</span>
+              <span className="genre-desc">{description}</span>
+            </span>
+            <span className="genre-count">
+              {books.length} {books.length === 1 ? "book" : "books"}
+            </span>
+            <Icon name="chevronRight" size={18} className="genre-chevron" />
+          </summary>
+          <div className="genre-books">
+            {books.map(({ book, about }) => (
+              <button key={book.id} className="genre-book" onClick={() => navigate(book, 1)}>
+                <span className="genre-book-name">{book.name}</span>
+                <span className="genre-desc">{about}</span>
+              </button>
+            ))}
+          </div>
+        </details>
+      ))}
+    </section>
+  );
+}
+
 export default function ReadingPlansPage() {
-  const [selectedPlan, setSelectedPlan] = useState(null);
+  const { openPlan, setOpenPlan } = useApp();
+  const selectedPlan = READING_PLANS.find((plan) => plan.id === openPlan?.id);
 
   if (selectedPlan) {
-    return <PlanDetail plan={selectedPlan} onBack={() => setSelectedPlan(null)} />;
+    const closePlan = () => {
+      setOpenPlan(null);
+      scrollToTop();
+    };
+    return <PlanDetail plan={selectedPlan} onBack={closePlan} />;
   }
 
   return (
@@ -136,11 +206,12 @@ export default function ReadingPlansPage() {
           <PlanCard
             key={plan.id}
             plan={plan}
-            onSelect={setSelectedPlan}
+            onSelect={(selected) => setOpenPlan({ id: selected.id })}
             progress={getReadingPlanProgress(plan.id)}
           />
         ))}
       </div>
+      <GenreGuide />
     </div>
   );
 }

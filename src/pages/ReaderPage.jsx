@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { fetchChapter } from "../api";
 import { Icon, LoadingSpinner, VerseDisplay } from "../components";
+import { ALL_BOOKS } from "../constants";
 import { useApp } from "../context/AppContext";
 
 function BookInfoPanel({ book }) {
@@ -36,6 +37,37 @@ function BookInfoPanel({ book }) {
   );
 }
 
+/** Shown under a chapter opened from a plan: goes to the day's next chapter, or back to the plan. */
+function PlanDayNav({ reading }) {
+  const { book, chapter, setBook, setChapter, returnToPrevious } = useApp();
+  const { passages } = reading;
+  const index = passages.findIndex((p) => p.book === book.name && p.chapter === chapter);
+  if (index === -1) return null;
+  const next = passages[index + 1];
+
+  const openNext = () => {
+    setBook(ALL_BOOKS.find((b) => b.name === next.book));
+    setChapter(next.chapter);
+  };
+
+  return (
+    <div className="plan-day-nav">
+      <span className="plan-day-nav-status">
+        Day {reading.day}, chapter {index + 1} of {passages.length}
+      </span>
+      {next ? (
+        <button className="plan-day-nav-btn" onClick={openNext}>
+          Next: {next.book} {next.chapter} <Icon name="chevronRight" size={18} />
+        </button>
+      ) : (
+        <button className="plan-day-nav-btn" onClick={returnToPrevious}>
+          <Icon name="chevronLeft" size={18} /> Back to plan
+        </button>
+      )}
+    </div>
+  );
+}
+
 export default function ReaderPage() {
   const { book, chapter, setChapter, translation, addToHistory, returnTo, returnToPrevious } =
     useApp();
@@ -49,6 +81,7 @@ export default function ReaderPage() {
     const controller = new AbortController();
     setLoading(true);
     setError(null);
+    setData(null);
     fetchChapter(book.name, chapter, translation.id, { signal: controller.signal })
       .then((d) => {
         setData(d);
@@ -57,12 +90,15 @@ export default function ReaderPage() {
       .catch((e) => {
         if (e.name !== "AbortError") setError(e.message);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
     return () => controller.abort();
   }, [book, chapter, translation, addToHistory]);
 
   useEffect(() => {
-    if (readerRef.current) readerRef.current.scrollTop = 0;
+    const scroller = readerRef.current?.closest(".content-area");
+    if (scroller) scroller.scrollTop = 0;
   }, [book, chapter]);
 
   if (!book) {
@@ -90,7 +126,7 @@ export default function ReaderPage() {
       {returnTo && (
         <button className="return-banner" onClick={returnToPrevious}>
           <Icon name="chevronLeft" size={14} />
-          Back to topic: {returnTo.label}
+          Back to {returnTo.view === "plans" ? "plan" : "topic"}: {returnTo.label}
         </button>
       )}
       <div className="reader-panel" ref={readerRef}>
@@ -145,6 +181,7 @@ export default function ReaderPage() {
             data.verses &&
             data.verses.map((v, i) => <VerseDisplay key={i} verse={v} />)}
         </div>
+        {returnTo?.reading && !loading && <PlanDayNav reading={returnTo.reading} />}
       </div>
       <BookInfoPanel book={book} />
     </>

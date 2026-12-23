@@ -74,7 +74,8 @@ async function fetchChapterFromBolls(bookName, chapter, translation, options) {
  */
 export async function fetchChapter(bookName, chapter, translation = "web", options = {}) {
   const ref = `${bookName} ${chapter}`;
-  const url = `${BASE_URL}/${encodeURIComponent(ref)}?translation=${translation}`;
+  // Without this option, "Philemon 1" means verse 1, not the whole one-chapter book.
+  const url = `${BASE_URL}/${encodeURIComponent(ref)}?translation=${translation}&single_chapter_book_matching=indifferent`;
   try {
     return await cachedFetch(url, options);
   } catch (e) {

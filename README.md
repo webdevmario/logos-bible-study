@@ -41,7 +41,7 @@ src/
 │   ├── books.js                 66 books with author, date, genre metadata
 │   ├── crossReferences.js       50+ curated cross-reference mappings + lookup utility
 │   ├── greekStudies.js          8 word families with Strong's numbers
-│   ├── readingPlans.js          7 structured plans with progress persistence
+│   ├── readingPlans.js          8 structured plans with progress persistence
 │   ├── resources.js             Study tools + YouTube channels
 │   ├── topics.js                Topical verse collections by emotion/situation
 │   └── translations.js          Available Bible translations
@@ -58,7 +58,7 @@ src/
 │   ├── BookmarksPage.jsx
 │   ├── GreekStudyPage.jsx       Original language word studies
 │   ├── NotesPage.jsx
-│   ├── ReadingPlansPage.jsx     7 plans with daily tracking + offline prefetch
+│   ├── ReadingPlansPage.jsx     8 plans with daily tracking + offline prefetch
 │   ├── ReaderPage.jsx           Chapter reader with verse actions
 │   ├── ResourcesPage.jsx       Study tools, YouTube, custom resources
 │   ├── SearchPage.jsx           Full-text Bible search
@@ -88,7 +88,7 @@ src/
 - **Translation comparison** — WEB, KJV, BBE, OEB with translation philosophy notes
 
 ### Reading plans
-- 7 plans: Gospel of John (21 days), Psalms (30), Proverbs (31), Romans (16), Genesis (50), Life of Jesus (28), New Testament (90)
+- 8 plans: Bible highlights (30 days), Gospel of John (21), Psalms (30), Proverbs (31), Romans (16), Genesis (50), Life of Jesus (28), New Testament (90)
 - Day-by-day progress tracking persisted in localStorage
 - "Cache for offline" button prefetches all chapters for a plan
 - Click any day to navigate directly to the reader

@@ -29,6 +29,13 @@ describe("bibleApi", () => {
     expect(fetchMock.mock.calls[0][0]).toContain("bible-api.com");
   });
 
+  it("asks for the whole chapter in one-chapter books", async () => {
+    const fetchMock = vi.fn(() => jsonResponse({ verses: [] }));
+    vi.stubGlobal("fetch", fetchMock);
+    await fetchChapter("Philemon", 1, "web");
+    expect(fetchMock.mock.calls[0][0]).toContain("single_chapter_book_matching=indifferent");
+  });
+
   it("falls back to bolls.life for WEB/KJV and strips Strong's markup", async () => {
     const fetchMock = vi.fn((url) =>
       url.includes("bible-api.com")

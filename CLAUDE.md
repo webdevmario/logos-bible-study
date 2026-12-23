@@ -31,12 +31,19 @@ studies, keyword search. No backend; everything personal lives in localStorage. 
   Data is per browser and per origin: the tailnet site, localhost dev and each phone are separate.
 - Navigation is a view switch in context (`activeView`), not URL routes, so a static server is enough.
 - Reading plans, topics, cross-references and Greek studies are static data in `src/constants/`.
+  - The "Bible highlights" plan is in `highlightsPlan.js`; its days have a `note` (intro) that other plans don't.
+  - `genres.js` is the "Books by type of writing" guide on the Plans page. The wording is our own. Don't
+    paste in Bible Gateway's genre chart: it's copyrighted and this repo is public.
+- Reading from a plan goes through `navigateInPlan`, which keeps the day's passages in `returnTo.reading` so
+  the reader can offer the next chapter. `openPlan` remembers which plan and day to go back to.
 
 ## Gotchas
 
 - bible-api.com rate-limits hard (about 15 requests per 30 s) and goes down at times (it was refusing
   all connections on 2026-11-28). Never fire many chapter requests in parallel; `prefetchChapters`
   is sequential with a 2.1 s pause and has no caller now.
+- bible-api.com reads "Philemon 1" as verse 1, because the book has one chapter. `fetchChapter` sends
+  `single_chapter_book_matching=indifferent` to get the whole chapter; keep it.
 - The README still describes a PWA / workbox service worker. There is none (no plugin in
   `package.json` or `vite.config.js`); the only cache is an in-memory `Map` for the session.
 - ESLint reports ~27 `no-unused-vars` warnings for components used only in JSX (the config has no
@@ -48,7 +55,7 @@ studies, keyword search. No backend; everything personal lives in localStorage. 
 
 ## Open work
 
-Priority order. Last updated 2026-11-28.
+Priority order. Last updated 2026-12-23.
 
 1. **AI Study stays off** (Mario decided 2026-11-28). Don't build the key-holding local server unless
    he asks again; if he does, it must keep the key out of the client, the build and this repo.
@@ -62,6 +69,9 @@ Priority order. Last updated 2026-11-28.
      README already promises. That would also let "Preload chapters" come back safely.
    - Bookmarks view lists references only; make them open the verse and show its text.
    - Cross-reference chips don't navigate anywhere yet.
+   - "Phrases you already know" topic section: famous lines ("nothing new under the sun") and where they
+     come from, in KJV wording (suggested 2026-12-23).
+   - "New Testament in 90 days" only has 87 days of readings, so it can never reach 100%.
    - Fix the README (PWA claim, search source, AI Study state) and add `eslint-plugin-react` so lint
      warnings mean something.
    - Delete the root `index.jsx` (70 KB, an older single-file version; nothing imports it).

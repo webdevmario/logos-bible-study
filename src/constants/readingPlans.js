@@ -1,10 +1,14 @@
+import { HIGHLIGHTS_PLAN } from "./highlightsPlan";
+
 /**
  * Curated reading plans.
  * Each plan has a unique id, title, description, estimated duration, and a list of daily readings.
  * Daily readings are arrays so multiple passages can be assigned to a single day.
+ * A reading can also have a `note`: a line or two introducing it.
  */
 
 export const READING_PLANS = [
+  HIGHLIGHTS_PLAN,
   {
     id: "gospel-of-john",
     title: "Gospel of John in 21 days",
@@ -155,6 +159,27 @@ export const READING_PLANS = [
     })(),
   },
 ];
+
+/** [{Genesis 1}, {Genesis 2}, {Genesis 12}] -> "Genesis 1–2, 12". Books are joined with "; ". */
+export function formatPassages(passages) {
+  const books = [];
+  for (const { book, chapter } of passages) {
+    let entry = books[books.length - 1];
+    if (!entry || entry.book !== book) {
+      entry = { book, ranges: [] };
+      books.push(entry);
+    }
+    const range = entry.ranges[entry.ranges.length - 1];
+    if (range && range[1] === chapter - 1) range[1] = chapter;
+    else entry.ranges.push([chapter, chapter]);
+  }
+  return books
+    .map(({ book, ranges }) => {
+      const chapters = ranges.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(", ");
+      return `${book} ${chapters}`;
+    })
+    .join("; ");
+}
 
 /**
  * Get the user's active reading plan progress from localStorage.
