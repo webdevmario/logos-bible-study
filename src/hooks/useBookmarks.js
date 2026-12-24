@@ -6,9 +6,7 @@ export function useBookmarks() {
 
   const toggleBookmark = useCallback(
     (ref) => {
-      setBookmarks((prev) =>
-        prev.includes(ref) ? prev.filter((b) => b !== ref) : [...prev, ref],
-      );
+      setBookmarks((prev) => (prev.includes(ref) ? prev.filter((b) => b !== ref) : [...prev, ref]));
     },
     [setBookmarks],
   );

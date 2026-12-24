@@ -89,12 +89,10 @@ export async function fetchChapter(bookName, chapter, translation = "web", optio
     return await cachedFetch(url, options);
   } catch (e) {
     if (e.name === "AbortError") throw e;
-    const fallback = await fetchChapterFromBolls(bookName, chapter, translation, options).catch(
-      (err) => {
-        if (err.name === "AbortError") throw err;
-        return null;
-      },
-    );
+    const fallback = await fetchChapterFromBolls(bookName, chapter, translation, options).catch((err) => {
+      if (err.name === "AbortError") throw err;
+      return null;
+    });
     if (fallback) return fallback;
     throw e;
   }

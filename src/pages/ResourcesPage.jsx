@@ -79,12 +79,7 @@ export default function ResourcesPage() {
             </label>
             <label>
               Website (required)
-              <input
-                name="url"
-                inputMode="url"
-                required
-                onChange={(e) => e.target.setCustomValidity("")}
-              />
+              <input name="url" inputMode="url" required onChange={(e) => e.target.setCustomValidity("")} />
             </label>
             <label>
               Description (optional)

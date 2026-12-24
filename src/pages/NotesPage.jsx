@@ -19,11 +19,7 @@ export default function NotesPage() {
       {entries.map(([ref, data]) => (
         <article className="entry" key={ref}>
           <div className="row spread wrap">
-            <button
-              className="text-link"
-              data-passage={ref}
-              onClick={() => openReference(ref, "notes")}
-            >
+            <button className="text-link" data-passage={ref} onClick={() => openReference(ref, "notes")}>
               {ref}
               <Icon name="chevronRight" />
             </button>
@@ -38,8 +34,7 @@ export default function NotesPage() {
             <button
               className="neutral"
               onClick={() => {
-                if (window.confirm("Delete the note for " + ref + "? This can’t be undone."))
-                  deleteNote(ref);
+                if (window.confirm("Delete the note for " + ref + "? This can’t be undone.")) deleteNote(ref);
               }}
             >
               <Icon name="trash" />

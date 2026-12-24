@@ -46,8 +46,7 @@ function AppState({ children }) {
       : 1;
   const { activeView = "read", openPlan, topic, verse, returnTo } = location;
   const position = { book: book.id, chapter, verse, openPlan, topic, returnTo };
-  const show = (next, replace = false) =>
-    go("/", { state: { ...position, activeView, ...next }, replace });
+  const show = (next, replace = false) => go("/", { state: { ...position, activeView, ...next }, replace });
   const setActiveView = (view) => show({ activeView: view });
   const navigate = (target, ch, options = {}) =>
     show({
@@ -63,9 +62,7 @@ function AppState({ children }) {
     if (!target) return;
     if (activeView !== "read") lastPassage.current[activeView] = ref;
     const origin =
-      activeView === "read"
-        ? { book: book.id, chapter, verse: originVerse ?? verse, returnTo }
-        : {};
+      activeView === "read" ? { book: book.id, chapter, verse: originVerse ?? verse, returnTo } : {};
     navigate(target.book, target.chapter, {
       verse: target.verse,
       returnTo: { view: activeView, label, ...origin },

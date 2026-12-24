@@ -93,7 +93,7 @@ const DAYS = [
   },
   {
     label: "Ecclesiastes",
-    note: "Is anything worth it? Home of \"nothing new under the sun\" and \"a time for everything\".",
+    note: 'Is anything worth it? Home of "nothing new under the sun" and "a time for everything".',
     passages: p("Ecclesiastes", 1, 3),
   },
   {
@@ -118,7 +118,7 @@ const DAYS = [
   },
   {
     label: "The birth of Jesus",
-    note: "The Christmas story in Luke, then John's poetic opening: \"In the beginning was the Word\".",
+    note: 'The Christmas story in Luke, then John\'s poetic opening: "In the beginning was the Word".',
     passages: [...p("Luke", 2), ...p("John", 1)],
   },
   {
@@ -143,7 +143,7 @@ const DAYS = [
   },
   {
     label: "Paul on love",
-    note: "How to live with other people, then \"love is patient, love is kind\", heard at many weddings.",
+    note: 'How to live with other people, then "love is patient, love is kind", heard at many weddings.',
     passages: [...p("Romans", 12, 13), ...p("1 Corinthians", 13)],
   },
   {
