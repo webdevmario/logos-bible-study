@@ -34,7 +34,7 @@ export default function VerseDisplay({ verse, highlightTerm }) {
       line.current?.scrollIntoView?.({ block: target === 1 ? "nearest" : "center" });
       line.current?.focus({ preventScroll: true });
     }
-  }, [current]);
+  }, [current, target]);
   const actions = (
     <div className="row wrap verse-actions">
       <button aria-pressed={saved} onClick={() => toggleBookmark(ref, verse.text)}>

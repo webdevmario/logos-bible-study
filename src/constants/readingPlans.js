@@ -1,3 +1,4 @@
+import { readJson, writeJson } from "../storage";
 import { HIGHLIGHTS_PLAN } from "./highlightsPlan";
 
 /**
@@ -293,17 +294,8 @@ export function formatPassages(passages) {
  * Returns { planId, startDate, completedDays: Set<number> } or null.
  */
 export function getReadingPlanProgress(planId) {
-  try {
-    const raw = localStorage.getItem(`logos_plan_${planId}`);
-    if (!raw) return null;
-    const data = JSON.parse(raw);
-    return {
-      ...data,
-      completedDays: new Set(data.completedDays || []),
-    };
-  } catch {
-    return null;
-  }
+  const data = readJson(`logos_plan_${planId}`, null);
+  return data && { ...data, completedDays: new Set(data.completedDays || []) };
 }
 
 /**
@@ -314,5 +306,5 @@ export function saveReadingPlanProgress(planId, progress) {
     ...progress,
     completedDays: Array.from(progress.completedDays),
   };
-  localStorage.setItem(`logos_plan_${planId}`, JSON.stringify(data));
+  writeJson(`logos_plan_${planId}`, data);
 }

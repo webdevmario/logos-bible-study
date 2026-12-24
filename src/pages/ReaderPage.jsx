@@ -127,7 +127,7 @@ export default function ReaderPage({ focus, setFocus }) {
   const { book, chapter, translation, setTranslation, returnTo, returnToPrevious, navigate } = useApp();
   const [modal, setModal] = useState(null);
   const [collapsed, setCollapsed] = useState(false);
-  const [size, setSize] = useLocalStorage("logos_type_size", "Regular");
+  const [size, setSize] = useLocalStorage("logos_type_size", "Regular", { followTabs: false });
   const scroll = useRef(null);
   const name = book.name + " " + chapter;
   const close = () => setModal(null);

@@ -16,12 +16,13 @@ npm run dev        # → http://localhost:5173
 | `npm run dev` | Start local dev server with HMR |
 | `npm run build` | Production build to `dist/` |
 | `npm run preview` | Preview the production build locally |
-| `npm run lint` | Run ESLint on `src/` |
+| `npm run lint` | Run Oxlint |
 | `npm run lint:fix` | Auto-fix lint issues |
-| `npm run format` | Format all source files with Prettier |
+| `npm run format` | Format everything with Prettier |
 | `npm run format:check` | Check formatting without writing |
-| `npm test` | Run Vitest in watch mode |
-| `npm run test:run` | Run tests once (CI mode) |
+| `npm test` | Run the tests once |
+| `npm run test:watch` | Run the tests as files change |
+| `npm run validate` | Lint, formatting and tests (GitHub runs it too) |
 
 ## Project structure
 
@@ -111,7 +112,7 @@ Notes, bookmarks, history, preferences, personal resources and reading progress 
 | Tool | Purpose |
 |------|---------|
 | Vite 7 | Dev server, build, HMR |
-| ESLint (flat config) | Linting with recommended rules |
+| Oxlint | Linting with the shared rules |
 | Prettier | Code formatting |
 | Vitest + Testing Library | Unit tests in jsdom |
 | GitHub Actions | CI pipeline (lint → test → build) |

@@ -5,7 +5,7 @@
   "editor.bracketPairColorization.enabled": true,
   "editor.guides.bracketPairs": true,
   "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": "explicit"
+    "source.fixAll.oxc": "explicit"
   },
 
   "[javascript]": {
@@ -14,8 +14,6 @@
   "[javascriptreact]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
-
-  "eslint.useFlatConfig": true,
 
   "emmet.includeLanguages": {
     "javascriptreact": "html"

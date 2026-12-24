@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useLayoutEffect } from "react";
 import { Icon, NoteModal } from "./components";
 import Dialog from "./components/Dialog";
+import SaveNotice from "./components/SaveNotice";
 import { useApp } from "./context/AppContext";
 import {
   ReaderPage,
@@ -128,6 +129,7 @@ export default function App() {
           </nav>
         </header>
       )}
+      <SaveNotice />
       <main ref={main} className="content-area">
         {activeView === "read" ? (
           <ReaderPage focus={focus} setFocus={setFocus} />

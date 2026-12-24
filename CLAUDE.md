@@ -6,7 +6,7 @@ studies, keyword search. No backend; everything personal lives in localStorage. 
 
 ## Run and deploy
 
-- Dev: `npm run dev` (port 5173). Checks: `npm run lint`, `npm run test:run`, `npm run build` (same as CI).
+- Dev: `npm run dev` (port 5173). Checks: `npm run validate`, then `npm run build` (same as CI).
 - Hosted on the Mac mini (`shady-mac-mini`): https://shady-mac-mini.taila545c3.ts.net:8451 (tailnet only).
   - Deploys and the LaunchAgent use devkit (`~/Documents/development/projects/devkit`, private; its tools
     are on PATH in `~/.local/bin`). Moved onto it 2026-12-07.
@@ -19,6 +19,16 @@ studies, keyword search. No backend; everything personal lives in localStorage. 
   - `tailscale serve --bg --https=8451 http://127.0.0.1:5570` adds HTTPS on the tailnet.
   - Logs: `~/Library/Logs/logos-bible-study/serve.log`.
 - Springboard tile: Reading category in `~/Documents/development/projects/springboard/public/apps.json`.
+
+## Code standards
+
+Rules: `~/Documents/claude/projects/code-standards/core.md`. `npm run format` writes the shared Prettier formatting (110
+characters). `npm run validate` runs lint (Oxlint, shared rules; ESLint is gone), formatting and tests before every commit, and
+GitHub runs it plus the build on every PR. The app is plain JavaScript, so there's no type check.
+
+- Failures say so: `SaveNotice` when the browser refuses to save, `ErrorScreen` instead of a blank page.
+- `useLocalStorage` picks up what other tabs save, so two open tabs don't undo each other. The translation and text size stay
+  per tab (`followTabs: false`).
 
 ## Design and usability rules
 
@@ -42,7 +52,7 @@ Design: `~/Documents/claude/projects/design-md/core.md` + the Logos editorial st
   has Strong's `<S>` tags that `cleanText` strips). Keyword search uses bolls.life `/v2/find`
   because bible-api.com has no search; BBE and OEB searches run against the WEB.
 - State: `src/context/AppContext.jsx`. Notes, bookmarks, history and custom resources use
-  `useLocalStorage` (`logos_*` keys); plan progress is `logos_plan_<id>` in `src/constants/readingPlans.js`.
+  `useLocalStorage` (`logos_*` keys; reads and writes go through `src/storage.js`); plan progress is `logos_plan_<id>` in `src/constants/readingPlans.js`.
   Data is per browser and per origin: the tailnet site, localhost dev and each phone are separate.
 - React Router stores views and reading positions in browser history state at the same URL.
   A fresh visit starts with the latest successful chapter from `logos_history` or Genesis 1.
@@ -62,8 +72,6 @@ Design: `~/Documents/claude/projects/design-md/core.md` + the Logos editorial st
 - bible-api.com reads "Philemon 1" as verse 1, because the book has one chapter. `fetchChapter` sends
   `single_chapter_book_matching=indifferent` to get the whole chapter; keep it.
 - There is no service worker. The API cache is an in-memory `Map` for the session.
-- ESLint reports ~45 `no-unused-vars` warnings for components used only in JSX (the config has no
-  React plugin). They are false positives; CI only fails on errors.
 - OEB-US is incomplete (no Genesis, for example); those chapters show "Could not load chapter".
 - AI Study (`src/pages/AIStudyPage.jsx`) is switched off with `AI_STUDY_ENABLED = false`. The
   original code called api.anthropic.com from the browser with no key, so it could never work. An
@@ -71,7 +79,7 @@ Design: `~/Documents/claude/projects/design-md/core.md` + the Logos editorial st
 
 ## Open work
 
-Priority order. Last updated 2026-12-23.
+Priority order. Last updated 2026-12-24.
 
 1. **AI Study stays off** (Mario decided 2026-11-28). Don't build the key-holding local server unless
    he asks again; if he does, it must keep the key out of the client, the build and this repo.
@@ -79,5 +87,5 @@ Priority order. Last updated 2026-12-23.
    - Offline support for additional chapters. Keep API rate limits in mind.
    - "Phrases you already know" topic section: famous lines ("nothing new under the sun") and where they
      come from, in KJV wording (suggested 2026-12-23).
-   - Add `eslint-plugin-react` so lint recognizes components used in JSX.
-   - Delete the root `index.jsx` (70 KB, an older single-file version; nothing imports it).
+3. **Code standards** (2026-12-24): shared settings, failure messages and tab syncing (branch `claude/standards`).
+   Dependency upgrades come later.

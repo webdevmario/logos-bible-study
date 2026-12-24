@@ -22,7 +22,7 @@ function Passages({ topic, translation }) {
         if (!controller.signal.aborted) setTexts((prev) => ({ ...prev, [ref]: text || null }));
       }
     }
-    load();
+    void load(); // each passage handles its own failure
     return () => controller.abort();
   }, [topic, translation]);
   return topic.verses.map((ref) => (

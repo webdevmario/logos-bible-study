@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, useRef } from "react";
+import { createContext, useContext, useState, useRef } from "react";
 import { BrowserRouter, useLocation, useNavigate } from "react-router-dom";
 import { ALL_BOOKS, TRANSLATIONS } from "../constants";
 import { parsePassage } from "../constants/passage";
@@ -18,7 +18,7 @@ function AppState({ children }) {
   const { notes, saveNote, deleteNote } = useNotes();
   const { bookmarks, toggleBookmark: toggle, isBookmarked } = useBookmarks();
   const { history, addToHistory } = useReadingHistory();
-  const [version, setVersion] = useLocalStorage("logos_translation", "web");
+  const [version, setVersion] = useLocalStorage("logos_translation", "web", { followTabs: false });
   const translation = TRANSLATIONS.find((t) => t.id === version) || TRANSLATIONS[0];
   const [previews, setPreviews] = useLocalStorage("logos_previews", {});
   function toggleBookmark(ref, text) {
@@ -46,7 +46,9 @@ function AppState({ children }) {
       : 1;
   const { activeView = "read", openPlan, topic, verse, returnTo } = location;
   const position = { book: book.id, chapter, verse, openPlan, topic, returnTo };
-  const show = (next, replace = false) => go("/", { state: { ...position, activeView, ...next }, replace });
+  function show(next, replace = false) {
+    void go("/", { state: { ...position, activeView, ...next }, replace });
+  }
   const setActiveView = (view) => show({ activeView: view });
   const navigate = (target, ch, options = {}) =>
     show({
@@ -87,12 +89,8 @@ function AppState({ children }) {
       true,
     );
   };
-  const openNoteModal = useCallback(
-    (ref, verseText) => {
-      setNoteModal({ ref, verseText, existing: notes[ref]?.text || "" });
-    },
-    [notes],
-  );
+  const openNoteModal = (ref, verseText) =>
+    setNoteModal({ ref, verseText, existing: notes[ref]?.text || "" });
 
   const value = {
     book,
