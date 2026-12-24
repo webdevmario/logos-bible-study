@@ -569,6 +569,19 @@ dt {
   border-radius: var(--radius-control);
   flex-wrap: wrap;
 }
+.save-notice {
+  margin: 0;
+  padding: var(--s3) var(--s4);
+  flex-wrap: nowrap;
+  border-width: 0 0 var(--hairline);
+  border-radius: 0;
+}
+.error-screen {
+  text-align: center;
+}
+.error-screen button {
+  margin-top: var(--s4);
+}
 .spinner {
   width: var(--s6);
   height: var(--s6);

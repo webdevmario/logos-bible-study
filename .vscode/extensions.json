@@ -1,10 +1,10 @@
 {
-	"recommendations": [
-		"esbenp.prettier-vscode",
-		"dbaeumer.vscode-eslint",
-		"dsznajder.es7-react-js-snippets",
-		"christian-kohler.path-intellisense",
-		"vitest.explorer",
-		"usernamehw.errorlens"
-	]
+  "recommendations": [
+    "esbenp.prettier-vscode",
+    "oxc.oxc-vscode",
+    "dsznajder.es7-react-js-snippets",
+    "christian-kohler.path-intellisense",
+    "vitest.explorer",
+    "usernamehw.errorlens"
+  ]
 }

@@ -19,9 +19,7 @@ describe("bibleApi", () => {
   });
 
   it("uses bible-api.com when it answers", async () => {
-    const fetchMock = vi.fn(() =>
-      jsonResponse({ verses: [{ verse: 1, text: "In the beginning" }] }),
-    );
+    const fetchMock = vi.fn(() => jsonResponse({ verses: [{ verse: 1, text: "In the beginning" }] }));
     vi.stubGlobal("fetch", fetchMock);
     const data = await fetchChapter("John", 1, "web");
     expect(data.verses[0].text).toBe("In the beginning");
@@ -72,9 +70,7 @@ describe("bibleApi", () => {
       "fetch",
       vi.fn(() =>
         jsonResponse({
-          results: [
-            { book: 60, chapter: 1, verse: 23, text: "having been <mark>born again</mark>" },
-          ],
+          results: [{ book: 60, chapter: 1, verse: 23, text: "having been <mark>born again</mark>" }],
           total: 1,
         }),
       ),

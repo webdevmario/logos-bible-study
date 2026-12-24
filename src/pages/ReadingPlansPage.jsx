@@ -65,18 +65,16 @@ function PlanDetail({ plan, onBack }) {
 
   const toggleDay = useCallback(
     (dayNum) => {
-      setProgress((prev) => {
-        const next = { ...prev, completedDays: new Set(prev.completedDays) };
-        if (next.completedDays.has(dayNum)) {
-          next.completedDays.delete(dayNum);
-        } else {
-          next.completedDays.add(dayNum);
-        }
-        saveReadingPlanProgress(plan.id, next);
-        return next;
-      });
+      const next = { ...progress, completedDays: new Set(progress.completedDays) };
+      if (next.completedDays.has(dayNum)) {
+        next.completedDays.delete(dayNum);
+      } else {
+        next.completedDays.add(dayNum);
+      }
+      setProgress(next);
+      saveReadingPlanProgress(plan.id, next);
     },
-    [plan.id],
+    [plan.id, progress],
   );
 
   const handleReadDay = useCallback(

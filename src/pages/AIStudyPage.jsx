@@ -8,12 +8,36 @@ import { useApp } from "../context/AppContext";
 const AI_STUDY_ENABLED = false;
 
 const STUDY_PROMPTS = [
-  { label: "Explain this passage", prompt: (ref) => `Explain the meaning and context of ${ref} in a way that's accessible but scholarly. Include historical context, who wrote it, who the audience was, and what the key takeaways are for readers today.` },
-  { label: "Historical context", prompt: (ref) => `What is the historical and cultural context of ${ref}? When was it written, what was happening politically and socially, and how does that context affect how we should understand this passage?` },
-  { label: "Original language insights", prompt: (ref) => `What are the key Greek or Hebrew words in ${ref} and how do their original meanings add depth to this passage? Include transliterations and Strong's numbers where possible.` },
-  { label: "How does this connect?", prompt: (ref) => `What are the major cross-references and thematic connections for ${ref}? How does this passage connect to the broader narrative of the Bible? Include Old Testament connections if it's a New Testament passage and vice versa.` },
-  { label: "Practical application", prompt: (ref) => `How can the teaching in ${ref} be applied practically in daily life today? What did it mean for the original audience and what does it mean for modern readers?` },
-  { label: "Difficult questions", prompt: (ref) => `What are the common questions, difficulties, or apparent contradictions people encounter with ${ref}? Address these honestly with scholarly perspectives.` },
+  {
+    label: "Explain this passage",
+    prompt: (ref) =>
+      `Explain the meaning and context of ${ref} in a way that's accessible but scholarly. Include historical context, who wrote it, who the audience was, and what the key takeaways are for readers today.`,
+  },
+  {
+    label: "Historical context",
+    prompt: (ref) =>
+      `What is the historical and cultural context of ${ref}? When was it written, what was happening politically and socially, and how does that context affect how we should understand this passage?`,
+  },
+  {
+    label: "Original language insights",
+    prompt: (ref) =>
+      `What are the key Greek or Hebrew words in ${ref} and how do their original meanings add depth to this passage? Include transliterations and Strong's numbers where possible.`,
+  },
+  {
+    label: "How does this connect?",
+    prompt: (ref) =>
+      `What are the major cross-references and thematic connections for ${ref}? How does this passage connect to the broader narrative of the Bible? Include Old Testament connections if it's a New Testament passage and vice versa.`,
+  },
+  {
+    label: "Practical application",
+    prompt: (ref) =>
+      `How can the teaching in ${ref} be applied practically in daily life today? What did it mean for the original audience and what does it mean for modern readers?`,
+  },
+  {
+    label: "Difficult questions",
+    prompt: (ref) =>
+      `What are the common questions, difficulties, or apparent contradictions people encounter with ${ref}? Address these honestly with scholarly perspectives.`,
+  },
 ];
 
 export default function AIStudyPage() {
@@ -101,8 +125,8 @@ export default function AIStudyPage() {
         </span>
       </h2>
       <p style={{ margin: "0 0 20px", color: "var(--text-secondary)", fontSize: 14, lineHeight: 1.5 }}>
-        Ask questions about any passage and get scholarly context, historical background, and
-        original language insights.
+        Ask questions about any passage and get scholarly context, historical background, and original
+        language insights.
       </p>
 
       {currentRef ? (
@@ -111,8 +135,8 @@ export default function AIStudyPage() {
         </div>
       ) : (
         <div className="ai-context-badge" style={{ borderColor: "var(--text-tertiary)" }}>
-          Select a book and chapter in the reader to get passage-specific study help, or ask a
-          general question below.
+          Select a book and chapter in the reader to get passage-specific study help, or ask a general
+          question below.
         </div>
       )}
 
@@ -139,11 +163,7 @@ export default function AIStudyPage() {
           placeholder="Ask your own question..."
           className="search-input"
         />
-        <button
-          onClick={handleCustomQuery}
-          disabled={!customQuery.trim() || loading}
-          className="search-btn"
-        >
+        <button onClick={handleCustomQuery} disabled={!customQuery.trim() || loading} className="search-btn">
           Ask
         </button>
       </div>

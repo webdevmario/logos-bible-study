@@ -85,11 +85,7 @@ export default function SearchPage() {
             {results.total === 1 ? "result" : "results"} for “{term}” in {results.searchedIn}
           </h2>
           {results.verses.map((v) => (
-            <VerseDisplay
-              key={v.book_name + v.chapter + ":" + v.verse}
-              verse={v}
-              highlightTerm={term}
-            />
+            <VerseDisplay key={v.book_name + v.chapter + ":" + v.verse} verse={v} highlightTerm={term} />
           ))}
         </>
       )}

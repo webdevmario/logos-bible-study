@@ -34,7 +34,7 @@ export default function VerseDisplay({ verse, highlightTerm }) {
       line.current?.scrollIntoView?.({ block: target === 1 ? "nearest" : "center" });
       line.current?.focus({ preventScroll: true });
     }
-  }, [current]);
+  }, [current, target]);
   const actions = (
     <div className="row wrap verse-actions">
       <button aria-pressed={saved} onClick={() => toggleBookmark(ref, verse.text)}>
@@ -56,11 +56,7 @@ export default function VerseDisplay({ verse, highlightTerm }) {
   if (highlightTerm)
     return (
       <article className="entry">
-        <button
-          className="text-link"
-          data-passage={ref}
-          onClick={() => openReference(ref, "search results")}
-        >
+        <button className="text-link" data-passage={ref} onClick={() => openReference(ref, "search results")}>
           {ref}
           <Icon name="chevronRight" />
         </button>
@@ -79,10 +75,7 @@ export default function VerseDisplay({ verse, highlightTerm }) {
         aria-haspopup="dialog"
         aria-current={current ? "location" : undefined}
         onClick={() => {
-          if (
-            !window.getSelection()?.toString() ||
-            !line.current.contains(window.getSelection()?.anchorNode)
-          )
+          if (!window.getSelection()?.toString() || !line.current.contains(window.getSelection()?.anchorNode))
             setOpen(true);
         }}
       >

@@ -1,7 +1,1 @@
-export {
-  fetchChapter,
-  fetchVerse,
-  searchBible,
-  prefetchChapters,
-  clearMemoryCache,
-} from "./bibleApi";
+export { fetchChapter, fetchVerse, searchBible, prefetchChapters, clearMemoryCache } from "./bibleApi";

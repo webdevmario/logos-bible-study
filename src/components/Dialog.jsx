@@ -11,6 +11,7 @@ export default function Dialog({ title, onClose, children, actions, className = 
     return () => dialog.close();
   }, []);
   return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a click outside closes it; the keyboard has Escape and the Close button
     <dialog
       ref={ref}
       className={className}

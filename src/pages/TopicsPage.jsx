@@ -22,18 +22,14 @@ function Passages({ topic, translation }) {
         if (!controller.signal.aborted) setTexts((prev) => ({ ...prev, [ref]: text || null }));
       }
     }
-    load();
+    void load(); // each passage handles its own failure
     return () => controller.abort();
   }, [topic, translation]);
   return topic.verses.map((ref) => (
     <article className="entry" key={ref}>
       <div className="row spread wrap">
         <h2>{ref}</h2>
-        <button
-          className="text-link"
-          data-passage={ref}
-          onClick={() => openReference(ref, topic.label)}
-        >
+        <button className="text-link" data-passage={ref} onClick={() => openReference(ref, topic.label)}>
           Read in context
           <Icon name="chevronRight" />
         </button>

@@ -1,42 +1,36 @@
-import { useState, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { readJson, writeJson } from "../storage";
 
 /**
- * Generic hook for localStorage-backed state.
- * Handles JSON serialization, error recovery, and cross-tab sync.
+ * State that's kept in localStorage.
+ * Lists such as notes also pick up changes from other tabs, so saving in one tab never undoes the other.
+ * Settings pass `followTabs: false`: each tab keeps its own until it's reopened.
  */
-export function useLocalStorage(key, initialValue) {
-  const [storedValue, setStoredValue] = useState(() => {
-    try {
-      const item = localStorage.getItem(key);
-      return item ? JSON.parse(item) : initialValue;
-    } catch {
-      return initialValue;
-    }
-  });
+export function useLocalStorage(key, initialValue, { followTabs = true } = {}) {
+  const [initial] = useState(initialValue);
+  const [value, setState] = useState(() => readJson(key, initial));
+  const latest = useRef(value);
 
   const setValue = useCallback(
-    (value) => {
-      setStoredValue((prev) => {
-        const next = typeof value === "function" ? value(prev) : value;
-        try {
-          localStorage.setItem(key, JSON.stringify(next));
-        } catch (e) {
-          console.error(`Failed to save to localStorage key "${key}":`, e);
-        }
-        return next;
-      });
+    (change) => {
+      latest.current = typeof change === "function" ? change(latest.current) : change;
+      setState(latest.current);
+      writeJson(key, latest.current);
     },
     [key],
   );
 
-  const removeValue = useCallback(() => {
-    try {
-      localStorage.removeItem(key);
-    } catch {
-      // ignore
+  useEffect(() => {
+    if (!followTabs) return undefined;
+    function onStorage(e) {
+      // The key is null when another tab clears everything.
+      if (e.key !== key && e.key !== null) return;
+      latest.current = readJson(key, initial);
+      setState(latest.current);
     }
-    setStoredValue(initialValue);
-  }, [key, initialValue]);
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [key, initial, followTabs]);
 
-  return [storedValue, setValue, removeValue];
+  return [value, setValue];
 }

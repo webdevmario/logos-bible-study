@@ -7,9 +7,7 @@ export default function TranslationsPage() {
   return (
     <>
       <h1>Bible translations</h1>
-      <p>
-        Choose a translation for the reader. Some books are unavailable in the Open English Bible.
-      </p>
+      <p>Choose a translation for the reader. Some books are unavailable in the Open English Bible.</p>
       <div className="menu-list translations">
         {TRANSLATIONS.map((t) => (
           <button key={t.id} aria-pressed={translation === t} onClick={() => setTranslation(t)}>

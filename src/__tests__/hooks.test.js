@@ -9,9 +9,15 @@ const localStorageMock = (() => {
   let store = {};
   return {
     getItem: vi.fn((key) => store[key] || null),
-    setItem: vi.fn((key, value) => { store[key] = value; }),
-    removeItem: vi.fn((key) => { delete store[key]; }),
-    clear: vi.fn(() => { store = {}; }),
+    setItem: vi.fn((key, value) => {
+      store[key] = value;
+    }),
+    removeItem: vi.fn((key) => {
+      delete store[key];
+    }),
+    clear: vi.fn(() => {
+      store = {};
+    }),
   };
 })();
 Object.defineProperty(window, "localStorage", { value: localStorageMock });
@@ -38,13 +44,6 @@ describe("useLocalStorage", () => {
     const { result } = renderHook(() => useLocalStorage("counter", 0));
     act(() => result.current[1]((prev) => prev + 1));
     expect(result.current[0]).toBe(1);
-  });
-
-  it("handles removeValue", () => {
-    const { result } = renderHook(() => useLocalStorage("test-key", "default"));
-    act(() => result.current[1]("something"));
-    act(() => result.current[2]()); // removeValue
-    expect(result.current[0]).toBe("default");
   });
 });
 
