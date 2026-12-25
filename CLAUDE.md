@@ -7,7 +7,7 @@ studies, keyword search. No backend; everything personal lives in localStorage. 
 ## Run and deploy
 
 - Dev: `npm run dev` (port 5173). Checks: `npm run validate`, then `npm run build` (same as CI).
-- Hosted on the Mac mini (`shady-mac-mini`): https://shady-mac-mini.taila545c3.ts.net:8451 (tailnet only).
+- Hosted on the Mac mini, port 8451 (tailnet only; the full address is on its Springboard tile).
   - Deploys and the LaunchAgent use devkit (`~/Documents/development/projects/devkit`, private; its tools
     are on PATH in `~/.local/bin`). Moved onto it 2026-12-07.
   - `npm run deploy` builds and runs `deploy-static logos-bible-study`, which copies `dist/` to `~/Sites/logos-bible-study/`
