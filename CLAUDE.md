@@ -88,4 +88,4 @@ Priority order. Last updated 2026-12-24.
    - "Phrases you already know" topic section: famous lines ("nothing new under the sun") and where they
      come from, in KJV wording (suggested 2026-12-23).
 3. **Code standards** (2026-12-24): shared settings, failure messages and tab syncing (branch `claude/standards`).
-   Dependency upgrades come later.
+   Dependencies are up to date (2026-12-24).

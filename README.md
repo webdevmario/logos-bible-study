@@ -111,7 +111,7 @@ Notes, bookmarks, history, preferences, personal resources and reading progress 
 
 | Tool | Purpose |
 |------|---------|
-| Vite 7 | Dev server, build, HMR |
+| Vite 8 | Dev server, build, HMR |
 | Oxlint | Linting with the shared rules |
 | Prettier | Code formatting |
 | Vitest + Testing Library | Unit tests in jsdom |
